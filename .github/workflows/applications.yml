@@ -47,3 +47,15 @@ jobs:
             out/SAMMTIK-EVENTS.apk
             out/SAMMTIK-EVENTS-Setup.exe
           make_latest: true
+      - uses: actions/checkout@v4
+        with: { path: repo }
+      - name: Copier les fichiers sur le site (lien direct)
+        run: |
+          mkdir -p repo/download
+          cp out/SAMMTIK-EVENTS.apk repo/download/SAMMTIK-EVENTS.apk
+          cd repo
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add download/SAMMTIK-EVENTS.apk
+          git commit -m "APK à jour pour téléchargement direct" || echo "rien à changer"
+          git push
