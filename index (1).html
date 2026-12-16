@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAMMTIK ÉVENTS</title>
+<meta name="claude:search" content="Application gratuite pour créer des invitations d'événements (mariage, dot, collation des grades, anniversaire, baptême), les partager par WhatsApp, suivre les réponses des invités, faire un plan de table et contrôler les billets QR à l'entrée. Interface indigo et or, en français. Semblable à un gestionnaire d'invitations et de RSVP.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f5ff,#0e0b24);--card:light-dark(#fff,#1a1540);--ink:light-dark(#17123a,#f1eeff);--mute:light-dark(#5d5880,#aaa4d4);--line:light-dark(#e1dcf5,#2d2760);--indigo:#1b1446;--gold:#f2b01e;--coral:#ff5a3c;--ok:#1f9d55;--no:#d64545}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Manrope,sans-serif;line-height:1.1;margin:0 0 .4em}
+button,input,select,textarea{font:inherit;font-size:16px}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--gold);color:#1b1446;font-weight:700;cursor:pointer;text-decoration:none}
+.btn2{background:transparent;color:var(--ink);border:1.5px solid var(--line)}.btn3{background:var(--coral);color:#fff}.wa{background:#25d366;color:#08331a}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}.small{font-size:13px;color:var(--mute)}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.top{background:var(--indigo);color:#fff;position:sticky;top:0;z-index:20}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;flex-wrap:wrap}
+.logo{font-family:Unbounded;font-weight:700;font-size:18px;color:#fff;text-decoration:none;display:flex;gap:8px;align-items:center}
+.logo b{color:var(--gold)}
+nav.tabs{display:flex;gap:4px;overflow-x:auto}
+nav.tabs a{color:#d9d4ff;text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:600;white-space:nowrap;font-size:15px}
+nav.tabs a.on{background:rgba(255,255,255,.12);color:#fff}
+</style>
+<header class="top" id="topbar">
+ <div class="wrap">
+  <a class="logo" href="#accueil"><svg width="26" height="26" viewBox="0 0 26 26"><rect width="26" height="26" rx="7" fill="#f2b01e"/><path d="M6 9h14v10H6z" fill="none" stroke="#1b1446" stroke-width="2"/><path d="M6 9l7 6 7-6" fill="none" stroke="#1b1446" stroke-width="2"/></svg>SAMMTIK <b>ÉVENTS</b></a>
+  <nav class="tabs">
+   <a href="#accueil" data-v="accueil">Accueil</a>
+   <a href="#creer" data-v="creer">Créer</a>
+   <a href="#evenements" data-v="evenements">Mes événements</a>
+   <a href="#controle" data-v="controle">Contrôle entrée</a>
+  </nav>
+ </div>
+</header>
+
+<!-- ACCUEIL -->
+<style>
+.hero{background:var(--indigo);color:#fff;padding:40px 0 56px;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:36px;align-items:center}
+.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.05}
+.hero p{color:#d9d4ff;font-size:17px;max-width:34em}
+.free{display:inline-block;background:var(--coral);color:#fff;font-weight:700;padding:6px 12px;border-radius:99px;font-size:14px;margin-bottom:14px}
+.mock{position:relative;height:440px}
+.mock .inv{position:absolute;width:250px;border-radius:20px;padding:26px 20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.mock .a{left:4%;top:20px;transform:rotate(-7deg);background:#111;color:#f2d27a;border:2px solid #c9a24a}
+.mock .b{right:4%;top:70px;transform:rotate(6deg);background:#c4512b;color:#fff3dc}
+.mock .inv i{font-family:'Playfair Display';font-size:15px;display:block;opacity:.85}
+.mock .inv strong{font-family:'Playfair Display';font-size:30px;display:block;margin:10px 0;line-height:1.1}
+.mock .qr{width:70px;height:70px;margin:14px auto 0;background:repeating-linear-gradient(90deg,currentColor 0 6px,transparent 6px 10px),repeating-linear-gradient(0deg,currentColor 0 6px,transparent 6px 11px);background-blend-mode:multiply;opacity:.8;border-radius:6px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:36px 0}
+.steps .card h3{font-size:16px}.steps .card span{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--gold);color:#1b1446;font-weight:800;margin-bottom:10px}
+.feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding-bottom:40px}
+.feats .card{border-left:0}
+.cta{background:var(--gold);color:#1b1446;padding:36px 0}
+.cta .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.cta h2{font-size:clamp(22px,3vw,32px);margin:0}.cta button{background:#1b1446;color:#fff}
+@media(max-width:820px){.hero .wrap{grid-template-columns:1fr}.mock{height:330px}.mock .inv{width:200px}.steps,.feats{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:480px){.steps,.feats{grid-template-columns:1fr}}
+</style>
+<main id="v-accueil" class="view">
+ <section class="hero"><div class="wrap">
+  <div>
+   <span class="free">100 % gratuit · sans forfait · invités illimités</span>
+   <h1>Vos invitations d'événements, prêtes en 2 minutes.</h1>
+   <p>Mariage, présentation, pré-dot, dot, collation des grades, anniversaire, baptême, deuil ou conférence : décrivez votre événement en une phrase, SAMMTIK ÉVENTS crée l'invitation, vous la partagez sur WhatsApp et vous suivez les réponses de vos invités.</p>
+   <div class="row" style="margin-top:20px"><button onclick="go('creer')">Créer mon invitation</button><button class="btn2" style="color:#fff;border-color:#4a4280" onclick="go('evenements')">Mes événements</button></div>
+  </div>
+  <div class="mock" aria-hidden="true">
+   <div class="inv a"><i>Mariage de</i><strong>Grâce &amp; Jonathan</strong><i>Samedi 12 juin 2027 · Kinshasa</i><div class="qr"></div></div>
+   <div class="inv b"><i>Vous êtes invité à la dot de</i><strong>Merveille</strong><i>Kikwit · 15h00</i><div class="qr"></div></div>
+  </div>
+ </div></section>
+ <div class="wrap">
+  <div class="steps">
+   <div class="card"><span>1</span><h3>Choisissez le type</h3><p class="small">Mariage, présentation, pré-dot, dot, collation des grades, défense, anniversaire, deuil et bien d'autres.</p></div>
+   <div class="card"><span>2</span><h3>Décrivez en une phrase</h3><p class="small">L'app repère la date, l'heure, le lieu et la ville. Vous corrigez si besoin.</p></div>
+   <div class="card"><span>3</span><h3>Partagez sur WhatsApp</h3><p class="small">Un lien personnel par invité, ou l'image de l'invitation à envoyer.</p></div>
+   <div class="card"><span>4</span><h3>Suivez et accueillez</h3><p class="small">Réponses, accompagnants, plan de table et billets QR contrôlés à l'entrée.</p></div>
+  </div>
+  <div class="feats">
+   <div class="card"><h3>Invités illimités</h3><p class="small">Aucune limite de nombre, aucun paiement, aucun abonnement.</p></div>
+   <div class="card"><h3>Réponses (RSVP)</h3><p class="small">Présence, nombre d'accompagnants et régime alimentaire de chaque invité.</p></div>
+   <div class="card"><h3>Statistiques</h3><p class="small">Confirmés, absents, en attente et nombre total de places à prévoir.</p></div>
+   <div class="card"><h3>Plan de table</h3><p class="small">Créez vos tables, fixez leur capacité et placez chaque invité.</p></div>
+   <div class="card"><h3>Billets QR</h3><p class="small">Chaque invité confirmé reçoit un billet avec QR code et code court.</p></div>
+   <div class="card"><h3>Thèmes premium offerts</h3><p class="small">Or royal, Wax Kitoko, Bleu Congo, Lilas et Blanc pur.</p></div>
+  </div>
+ </div>
+ <section class="cta"><div class="wrap"><h2>Prêt à inviter vos proches ?</h2><button onclick="go('creer')">Commencer gratuitement</button></div></section>
+</main>
+
+<!-- CREER -->
+<style>
+.create{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:24px;padding:28px 0 48px;align-items:start}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{background:var(--card);color:var(--ink);border:1.5px solid var(--line);font-weight:600;padding:0 14px}
+.chips button.on{background:var(--indigo);color:#fff;border-color:var(--indigo)}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px}
+.themes{display:flex;gap:10px;flex-wrap:wrap}
+.themes button{width:54px;height:54px;padding:0;border-radius:14px;border:3px solid transparent}
+.themes button.on{border-color:var(--coral)}
+.sticky{position:sticky;top:84px}
+@media(max-width:900px){.create{grid-template-columns:1fr}.sticky{position:static}}
+@media(max-width:480px){.g2{grid-template-columns:1fr}}
+</style>
+<main id="v-creer" class="view hide"><div class="wrap create">
+ <div class="card">
+  <h2 id="formTitle" style="font-size:24px">Créer une invitation</h2>
+  <label>Type d'événement</label>
+  <div class="chips" id="types"></div>
+  <label for="phrase">Décrivez votre événement en une phrase</label>
+  <textarea id="phrase" rows="3" placeholder="Ex. : Mariage de Grâce et Jonathan le samedi 12 juin 2027 à 14h à la salle Okapi, Kinshasa"></textarea>
+  <div class="row" style="margin-top:8px"><button class="btn3" onclick="analyser()">Remplir automatiquement</button><span class="small" id="parseMsg"></span></div>
+  <hr style="border:0;border-top:1px solid var(--line);margin:20px 0 6px">
+  <div class="g2">
+   <div><label for="f-title">Titre</label><input id="f-title" placeholder="Mariage de Grâce & Jonathan"></div>
+   <div><label for="f-hosts">Sous-titre (famille qui invite, grade obtenu…)</label><input id="f-hosts" placeholder="Ingénieur agronome · Les familles Mbala et Kalombo"></div>
+   <div><label for="f-date">Date</label><input id="f-date" type="date"></div>
+   <div><label for="f-time">Heure</label><input id="f-time" type="time"></div>
+   <div><label for="f-place">Lieu</label><input id="f-place" placeholder="Salle Okapi"></div>
+   <div><label for="f-city">Ville</label><input id="f-city" placeholder="Kinshasa"></div>
+   <div><label for="f-dress">Tenue / dress code</label><input id="f-dress" placeholder="Pagne wax, couleur or"></div>
+   <div><label for="f-phone">Votre numéro WhatsApp (pour recevoir les réponses)</label><input id="f-phone" inputmode="tel" placeholder="+243 840 000 000"></div>
+  </div>
+  <label for="f-msg">Message aux invités</label>
+  <textarea id="f-msg" rows="3"></textarea>
+  <label>Thème</label>
+  <div class="themes" id="themes"></div>
+  <div class="row" style="margin-top:22px"><button onclick="sauver()">Enregistrer l'événement</button><button class="btn2" onclick="resetForm()">Effacer</button></div>
+ </div>
+ <div class="sticky">
+  <p class="small" style="margin:0 0 8px">Aperçu de l'invitation</p>
+  <div id="preview"></div>
+ </div>
+</div></main>
+
+<!-- INVITATION CARD STYLES (shared) -->
+<style>
+.inv{border-radius:24px;padding:34px 24px;text-align:center;position:relative;overflow:hidden;font-family:Manrope}
+.inv .k{font-family:'Playfair Display';font-style:italic;font-size:17px;opacity:.9}
+.inv h2{font-family:'Playfair Display';font-weight:600;font-size:clamp(30px,5vw,42px);line-height:1.1;margin:12px 0}
+.inv .when{font-weight:700;font-size:18px;margin-top:16px}
+.inv .where{font-size:16px;opacity:.9}
+.inv .msg{font-size:15px;opacity:.9;margin:16px auto 0;max-width:26em;white-space:pre-line}
+.inv .dress{display:inline-block;margin-top:14px;font-size:13px;padding:5px 12px;border-radius:99px;border:1px solid currentColor;opacity:.85}
+.inv .orn{height:2px;width:90px;margin:16px auto;background:currentColor;opacity:.5}
+.t-or{background:#0f0f10;color:#f0d38a;border:2px solid #c9a24a}
+.t-wax{background:#c4512b;color:#fff5e1;background-image:radial-gradient(circle at 0 0,#2b2a6b 0 18px,transparent 19px),radial-gradient(circle at 100% 100%,#2b2a6b 0 18px,transparent 19px),repeating-radial-gradient(circle at 50% -40%,transparent 0 22px,rgba(242,176,30,.22) 22px 26px)}
+.t-bleu{background:#0b4fc4;color:#fff;background-image:linear-gradient(160deg,transparent 70%,#f7d618 70% 74%,#ce1021 74% 78%,transparent 78%)}
+.t-lilas{background:#efe6ff;color:#3b2470;border:2px solid #c9b3f5}
+.t-blanc{background:#fff;color:#16133a;border:2px solid #e3e0f0}
+</style>
+
+<!-- EVENEMENTS -->
+<style>
+.evlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;padding:24px 0 48px}
+.evlist .card h3{font-size:17px}.evlist .meta{color:var(--mute);font-size:14px}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;display:flex;margin:12px 0 6px}
+.bar i{display:block;height:100%}
+.empty{text-align:center;padding:60px 20px}
+</style>
+<main id="v-evenements" class="view hide"><div class="wrap">
+ <div class="row" style="justify-content:space-between;padding-top:28px"><h1 style="font-size:28px;margin:0">Mes événements</h1><button onclick="nouveau()">+ Nouvel événement</button></div>
+ <div id="evlist" class="evlist"></div>
+ <details class="card" style="margin-bottom:40px"><summary style="cursor:pointer;font-weight:700">Sauvegarde et réglages</summary>
+  <label for="base">Adresse publique de l'application (pour les liens d'invitation)</label>
+  <input id="base" placeholder="https://votre-nom.github.io/sammtik-events/">
+  <p class="small">Les invités ouvrent leur lien à cette adresse. Laissez vide pour utiliser l'adresse actuelle.</p>
+  <div class="row"><button class="btn2" onclick="exporter()">Copier ma sauvegarde</button><button class="btn2" onclick="importerSauv()">Restaurer une sauvegarde</button></div>
+ </details>
+</div></main>
+
+<!-- EVENEMENT DETAIL -->
+<style>
+.ehead{background:var(--indigo);color:#fff;padding:26px 0}
+.ehead h1{font-size:clamp(24px,4vw,36px)}.ehead p{color:#d9d4ff;margin:0}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:-22px 0 20px}
+.stats .card{padding:14px}.stats b{font-family:Unbounded;font-size:28px;display:block}
+.subtabs{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:18px}
+.subtabs button{background:none;color:var(--mute);border-radius:0;border-bottom:3px solid transparent;padding:0 14px}
+.subtabs button.on{color:var(--ink);border-color:var(--coral)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:600}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700}
+.p-oui{background:#d8f5e3;color:#11643a}.p-non{background:#fde0e0;color:#9b2222}.p-attente{background:#fff0c7;color:#7a5600}
+.mini{min-height:36px;padding:0 10px;font-size:14px;border-radius:9px}
+.tables{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
+.tbl{border-radius:50%;aspect-ratio:1;display:grid;place-items:center;text-align:center;background:var(--card);border:3px solid var(--gold);padding:22px}
+.tbl.full{border-color:var(--coral)}.tbl ul{list-style:none;padding:0;margin:4px 0 0;font-size:13px;color:var(--mute)}
+@media(max-width:820px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+</style>
+<main id="v-evenement" class="view hide">
+ <section class="ehead"><div class="wrap"><div class="row" style="justify-content:space-between"><div><h1 id="eTitle"></h1><p id="eMeta"></p></div><div class="row"><button class="btn2" style="color:#fff;border-color:#4a4280" onclick="editer()">Modifier</button><button onclick="imageInvitation()">Image de l'invitation</button></div></div></div></section>
+ <div class="wrap" style="padding-bottom:48px">
+  <div class="stats" id="stats"></div>
+  <div class="subtabs" id="subtabs">
+   <button data-t="invites" class="on">Invités</button><button data-t="reponses">Importer des réponses</button><button data-t="plan">Plan de table</button><button data-t="billets">Billets QR</button>
+  </div>
+  <section id="t-invites">
+   <div class="card" style="margin-bottom:16px">
+    <label for="addNames" style="margin-top:0">Ajouter des invités (un par ligne : nom, numéro WhatsApp facultatif)</label>
+    <textarea id="addNames" rows="3" placeholder="Papa Mbala, +243 81 234 5678&#10;Tantine Ruth&#10;Famille Kalombo, 0990000000"></textarea>
+    <div class="row" style="margin-top:10px"><button onclick="ajouterInvites()">Ajouter</button><input id="search" placeholder="Rechercher un invité" style="flex:1;min-width:180px"></div>
+   </div>
+   <div class="card" style="padding:8px 14px"><table class="stack"><thead><tr><th>Invité</th><th>Statut</th><th>Accomp.</th><th>Table</th><th>Envoyer</th></tr></thead><tbody id="guestRows"></tbody></table><p class="small" id="noGuest"></p></div>
+  </section>
+  <section id="t-reponses" class="hide">
+   <div class="card">
+    <h3 style="font-size:18px">Collez ici les messages WhatsApp de réponse</h3>
+    <p class="small">Quand un invité répond depuis son invitation, il vous envoie un message WhatsApp qui contient un code commençant par #SAMMTIK. Copiez un ou plusieurs messages et collez-les ci-dessous : les statuts se mettent à jour tout seuls.</p>
+    <textarea id="pasteRsvp" rows="6" placeholder="Bonjour, je confirme ma présence... #SAMMTIK|ev123|g4k2p|oui|2|Aucun"></textarea>
+    <div class="row" style="margin-top:10px"><button onclick="importerReponses()">Mettre à jour les réponses</button><span id="impMsg" class="small"></span></div>
+   </div>
+  </section>
+  <section id="t-plan" class="hide">
+   <div class="card" style="margin-bottom:16px"><div class="row"><input id="tName" placeholder="Nom de la table (ex. Table d'honneur)" style="flex:2;min-width:180px"><input id="tCap" type="number" min="1" value="8" style="flex:1;min-width:90px" aria-label="Capacité"><button onclick="ajouterTable()">Ajouter la table</button></div><p class="small" style="margin-bottom:0">Placez ensuite chaque invité depuis l'onglet Invités (colonne Table).</p></div>
+   <div class="tables" id="tables"></div>
+  </section>
+  <section id="t-billets" class="hide">
+   <p class="small">Billets des invités ayant confirmé. Chaque billet porte un QR code et un code court à présenter à l'entrée.</p>
+   <div id="tickets" class="tables" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))"></div>
+  </section>
+ </div>
+</main>
+
+<!-- CONTROLE -->
+<main id="v-controle" class="view hide"><div class="wrap" style="max-width:640px;padding:28px 18px 48px">
+ <h1 style="font-size:28px">Contrôle à l'entrée</h1>
+ <div class="card">
+  <label for="ckEvent" style="margin-top:0">Événement</label><select id="ckEvent"></select>
+  <label for="ckCode">Code du billet (5 caractères) ou contenu du QR</label>
+  <div class="row"><input id="ckCode" placeholder="Ex. G4K2P" style="flex:1;text-transform:uppercase"><button onclick="verifier()">Vérifier</button></div>
+  <div class="row" style="margin-top:10px"><button class="btn2" onclick="scanner()">Scanner avec la caméra</button></div>
+  <div id="reader" style="margin-top:12px"></div>
+  <div id="ckRes" style="margin-top:16px"></div>
+  <p class="small" id="ckCount"></p>
+ </div>
+</div></main>
+
+<!-- VUE INVITE -->
+<style>
+#v-invite{min-height:100vh;padding:24px 16px 48px;background:var(--indigo)}
+#v-invite .box{max-width:520px;margin:0 auto}
+.count{display:flex;justify-content:center;gap:10px;margin-top:18px}
+.count div{background:rgba(127,127,127,.15);border-radius:12px;padding:8px 10px;min-width:62px}.count b{display:block;font-size:22px}
+.rsvp{margin-top:16px}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.yn button{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.yn button.on{background:var(--indigo);color:#fff;border-color:var(--gold)}
+</style>
+<main id="v-invite" class="view hide"><div class="box">
+ <div id="invCard"></div>
+ <div class="card rsvp" id="rsvpBox">
+  <h3 style="font-size:18px">Votre réponse</h3>
+  <p class="small" id="invHello"></p>
+  <div class="yn"><button id="yOui" onclick="choix('oui')">Je serai présent(e)</button><button id="yNon" onclick="choix('non')">Je ne pourrai pas venir</button></div>
+  <div id="ouiFields">
+   <label for="rName">Votre nom</label><input id="rName">
+   <label for="rPlus">Nombre d'accompagnants</label><select id="rPlus"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+   <label for="rDiet">Régime ou allergie</label><input id="rDiet" placeholder="Aucun">
+  </div>
+  <label for="rNote">Petit mot pour les hôtes</label><textarea id="rNote" rows="2"></textarea>
+  <a id="sendWa" class="btn wa" style="width:100%;margin-top:14px" target="_blank" rel="noopener">Envoyer ma réponse par WhatsApp</a>
+  <p class="small" id="waNum"></p>
+  <div id="myTicket" class="hide" style="text-align:center;margin-top:14px"><p style="font-weight:700;margin:0">Votre billet d'entrée</p><div id="myQr" style="display:inline-block;background:#fff;padding:10px;border-radius:12px;margin-top:8px"></div><p id="myCode" style="font-family:Unbounded;font-size:22px;margin:6px 0 0"></p><p class="small">Faites une capture d'écran et présentez-la à l'entrée.</p></div>
+ </div>
+ <p class="small" style="text-align:center;color:#aaa4d4;margin-top:20px">Invitation créée gratuitement avec SAMMTIK ÉVENTS</p>
+</div></main>
+
+<!-- MODAL -->
+<style>
+#modal{position:fixed;inset:0;background:rgba(10,8,30,.6);display:grid;place-items:center;padding:16px;z-index:50}
+#modal .card{max-width:560px;width:100%;max-height:90vh;overflow:auto}
+</style>
+<div id="modal" class="hide" role="dialog" aria-modal="true"><div class="card"><div id="mBody"></div><div class="row" style="margin-top:16px;justify-content:flex-end" id="mBtns"></div></div></div>
+
+<footer style="text-align:center;padding:24px;color:var(--mute);font-size:13px" id="foot">SAMMTIK ÉVENTS · une solution SAMMTIK CONSULTING SARL · gratuit pour tous</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=(n=5)=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<n;i++)s+=a[Math.floor(Math.random()*a.length)];return s};
+const KEY='sammtik-events-v1';
+let db={events:[],base:''};
+try{const r=localStorage.getItem(KEY);if(r)db=Object.assign(db,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+
+const TYPES=[['mariage','Mariage'],['presentation','Présentation'],['predot','Pré-dot'],['dot','Dot'],['fiancailles','Fiançailles'],['collation','Collation des grades'],['diplome','Remise de diplômes / fin d\'études'],['defense','Défense de mémoire / thèse'],['anniversaire','Anniversaire'],['bapteme','Baptême'],['communion','Communion / confirmation'],['actiongrace','Culte d\'action de grâce'],['deuil','Deuil / hommage'],['retraite','Départ à la retraite'],['inauguration','Inauguration / lancement'],['conference','Conférence / atelier'],['gala','Gala / dîner'],['concert','Concert / spectacle'],['famille','Réunion de famille'],['autre','Autre']];
+const KICK={mariage:'Vous êtes invités au mariage de',presentation:'Vous êtes conviés à la cérémonie de présentation de',predot:'Vous êtes conviés à la cérémonie de pré-dot de',dot:'Vous êtes conviés à la cérémonie de dot de',fiancailles:'Vous êtes invités aux fiançailles de',collation:'Vous êtes cordialement invité(e) à la collation des grades académiques de',diplome:'Vous êtes invité(e) à la remise de diplômes de',defense:'Vous êtes invité(e) à la défense publique de',anniversaire:'Venez fêter l\'anniversaire de',bapteme:'Vous êtes invités au baptême de',communion:'Vous êtes invités à la communion de',actiongrace:'Vous êtes invités au culte d\'action de grâce de',deuil:'Hommage et recueillement en mémoire de',retraite:'Vous êtes invité(e) à célébrer le départ à la retraite de',inauguration:'Vous êtes invité(e) à l\'inauguration de',conference:'Vous êtes invité(e) à',gala:'Vous êtes invité(e) au',concert:'Vous êtes invité(e) au',famille:'Vous êtes invités à la réunion de la famille',autre:'Vous êtes invité(e) à'};
+const MSG={mariage:'Nous avons la joie de vous convier à célébrer notre union. Votre présence sera notre plus beau cadeau.',presentation:'Les deux familles ont la joie de vous convier à la présentation officielle de nos enfants. Votre présence nous honorera.',predot:'Les familles ont l\'honneur de vous convier à la pré-dot, première étape de notre union coutumière.',dot:'Les deux familles ont l\'honneur de vous convier à la cérémonie de dot. Votre présence nous honorera.',fiancailles:'Les familles ont la joie de vous annoncer nos fiançailles et seraient honorées de votre présence.',collation:'Après des années d\'efforts, l\'heure de la consécration est arrivée. Venez partager avec nous la joie de ce grade académique.',diplome:'Venez célébrer avec nous la fin de ce parcours et l\'obtention du diplôme.',defense:'Votre présence et votre soutien lors de cette défense publique nous feront grand honneur.',anniversaire:'Musique, repas et bonne humeur : venez partager ce moment avec nous !',bapteme:'Nous serons heureux de vous compter parmi nous pour ce jour béni.',communion:'Nous serons heureux de partager avec vous ce moment de foi et de fête.',actiongrace:'Venez rendre grâce à Dieu avec nous pour ses bienfaits.',deuil:'La famille vous remercie de l\'accompagner dans ce moment de recueillement.',retraite:'Après de longues années de service, venez célébrer avec nous ce nouveau chapitre.',inauguration:'Nous avons le plaisir de vous convier à l\'ouverture officielle.',conference:'Inscrivez-vous en confirmant votre présence ci-dessous.',gala:'Une soirée d\'exception vous attend. Merci de confirmer votre présence.',concert:'Ambiance garantie ! Confirmez votre présence pour recevoir votre billet.',famille:'Retrouvons-nous pour un moment de partage et de fraternité.',autre:'Nous serons heureux de vous accueillir.'};
+const THEMES=[['or','Or royal','#0f0f10'],['wax','Wax Kitoko','#c4512b'],['bleu','Bleu Congo','#0b4fc4'],['lilas','Lilas','#efe6ff'],['blanc','Blanc pur','#ffffff']];
+const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+const VILLES=['Kinshasa','Kikwit','Bulungu','Idiofa','Gungu','Bandundu','Matadi','Boma','Lubumbashi','Likasi','Kolwezi','Goma','Bukavu','Kisangani','Mbuji-Mayi','Kananga','Mbandaka','Tshikapa','Kenge','Masi-Manimba','Brazzaville'];
+
+let cur={type:'mariage',theme:'or'};let editId=null;let curEv=null;let rsvp='oui';
+
+const fmtDate=(d,t)=>{if(!d)return'';const[y,m,j]=d.split('-').map(Number);const dt=new Date(y,m-1,j);let s=JOURS[dt.getDay()]+' '+j+' '+MOIS[m-1]+' '+y;s=s[0].toUpperCase()+s.slice(1);if(t)s+=' à '+t.replace(':','h');return s};
+
+function cardHTML(e,guest){
+ const k=KICK[e.type]||KICK.autre;
+ return `<div class="inv t-${esc(e.theme||'or')}">
+  ${guest?`<div class="k">Cher(e) ${esc(guest)},</div>`:''}
+  <div class="k">${esc(k)}</div>
+  <h2>${esc(e.title||'Titre de l\'événement')}</h2>
+  ${e.hosts?`<div class="where">${esc(e.hosts)}</div>`:''}
+  <div class="orn"></div>
+  <div class="when">${esc(fmtDate(e.date,e.time)||'Date à préciser')}</div>
+  <div class="where">${esc([e.place,e.city].filter(Boolean).join(', ')||'Lieu à préciser')}</div>
+  ${e.msg?`<p class="msg">${esc(e.msg)}</p>`:''}
+  ${e.dress?`<div class="dress">Tenue : ${esc(e.dress)}</div>`:''}
+  <div class="count" data-d="${esc(e.date||'')}" data-t="${esc(e.time||'')}"></div>
+ </div>`;
+}
+
+/* ---------- routing ---------- */
+const VIEWS=['accueil','creer','evenements','evenement','controle','invite'];
+function show(v){VIEWS.forEach(x=>$('#v-'+x).classList.toggle('hide',x!==v));document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v||(v==='evenement'&&a.dataset.v==='evenements')));$('#topbar').classList.toggle('hide',v==='invite');$('#foot').classList.toggle('hide',v==='invite');window.scrollTo(0,0);
+ if(v==='evenements')renderList();if(v==='controle')renderCk();if(v==='creer')renderForm();if(v==='evenement'&&!curEv){show('evenements');return}if(v==='evenement')renderEv()}
+window.go=v=>{if(location.hash==='#'+v)show(v);else location.hash=v};
+function route(){const h=location.hash.slice(1);if(h.startsWith('i=')){openInvite(h.slice(2));return}if(h.startsWith('e-')){curEv=db.events.find(e=>e.id===h.slice(2))||null;show('evenement');return}show(VIEWS.includes(h)&&h!=='invite'?h:'accueil')}
+addEventListener('hashchange',route);
+
+/* ---------- modal ---------- */
+function modal(html,btns=[['Fermer',null]]){$('#mBody').innerHTML=html;$('#mBtns').innerHTML='';btns.forEach(([l,fn,cls])=>{const b=document.createElement('button');b.textContent=l;if(cls)b.className=cls;b.onclick=()=>{if(!fn||fn()!==false)$('#modal').classList.add('hide')};$('#mBtns').appendChild(b)});$('#modal').classList.remove('hide')}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')$('#modal').classList.add('hide')});
+async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'Copié !')}catch(e){modal('<p>Copiez ce texte :</p><textarea rows="6" readonly>'+esc(t)+'</textarea>')}}
+function toast(t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1b1446;color:#fff;padding:12px 18px;border-radius:12px;z-index:60;font-weight:600';document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+
+/* ---------- create form ---------- */
+const F=['title','hosts','date','time','place','city','dress','phone','msg'];
+function renderForm(){
+ $('#types').innerHTML=TYPES.map(([k,l])=>`<button data-k="${k}" class="${cur.type===k?'on':''}">${l}</button>`).join('');
+ $('#themes').innerHTML=THEMES.map(([k,l,c])=>`<button data-k="${k}" title="${l}" aria-label="Thème ${l}" class="${cur.theme===k?'on':''}" style="background:${c}"></button>`).join('');
+ $('#formTitle').textContent=editId?'Modifier l\'événement':'Créer une invitation';
+ if(!$('#f-msg').value)$('#f-msg').value=MSG[cur.type];
+ preview();
+}
+$('#types').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const old=MSG[cur.type];cur.type=b.dataset.k;if(!$('#f-msg').value||$('#f-msg').value===old)$('#f-msg').value=MSG[cur.type];renderForm()});
+$('#themes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur.theme=b.dataset.k;renderForm()});
+F.forEach(f=>$('#f-'+f).addEventListener('input',preview));
+function readForm(){const o={type:cur.type,theme:cur.theme};F.forEach(f=>o[f]=$('#f-'+f).value.trim());return o}
+function preview(){$('#preview').innerHTML=cardHTML(readForm());tick()}
+window.resetForm=()=>{F.forEach(f=>$('#f-'+f).value='');$('#phrase').value='';editId=null;cur={type:'mariage',theme:'or'};renderForm()};
+window.nouveau=()=>{resetForm();go('creer')};
+
+window.analyser=()=>{
+ const s=$('#phrase').value.trim();if(!s){$('#parseMsg').textContent='Écrivez d\'abord une phrase.';return}
+ const low=s.toLowerCase();const found=[];
+ const tmap={collation:/collation|grade académique|grades académiques|graduation|ingénieur|licencié|docteur en/,defense:/défense|soutenance|mémoire de fin|thèse/,diplome:/diplôme|diplome|fin d'études|fin d’études|proclamation/,predot:/pré-dot|pre-dot|prédot|predot|pré dot|remise de la liste/,presentation:/présentation|presentation|kobeta/,mariage:/mariage|noces/,dot:/\bdot\b|kosomba/,fiancailles:/fiançailles|fiancailles/,anniversaire:/anniversaire|birthday/,bapteme:/baptême|bapteme|dédicace/,communion:/communion|confirmation/,actiongrace:/action de grâce|action de grace|actions de grâce/,deuil:/deuil|veillée|inhumation|hommage|funérailles/,retraite:/retraite/,inauguration:/inauguration|ouverture officielle|lancement/,gala:/gala|dîner|diner|soirée/,concert:/concert|spectacle|festival/,famille:/réunion de famille|retrouvailles/,conference:/conférence|atelier|séminaire|formation/};
+ for(const k in tmap)if(tmap[k].test(low)){cur.type=k;found.push('type');break}
+ let d=null;const m1=low.match(/(\d{1,2})(?:er)?\s+(janvier|février|fevrier|mars|avril|mai|juin|juillet|août|aout|septembre|octobre|novembre|décembre|decembre)\s*(\d{4})?/);
+ const m2=low.match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);
+ const now=new Date();
+ if(m1){const mi=MOIS.findIndex(x=>x.normalize('NFD').replace(/[̀-ͯ]/g,'')===m1[2].normalize('NFD').replace(/[̀-ͯ]/g,''));let y=m1[3]?+m1[3]:now.getFullYear();if(!m1[3]&&new Date(y,mi,+m1[1])<now)y++;d=[y,mi+1,+m1[1]]}
+ else if(m2){let y=+m2[3];if(y<100)y+=2000;d=[y,+m2[2],+m2[1]]}
+ if(d){$('#f-date').value=d[0]+'-'+String(d[1]).padStart(2,'0')+'-'+String(d[2]).padStart(2,'0');found.push('date')}
+ const t=low.match(/(\d{1,2})\s*h\s*(\d{2})?/);if(t){$('#f-time').value=String(t[1]).padStart(2,'0')+':'+(t[2]||'00');found.push('heure')}
+ const v=VILLES.find(c=>low.includes(c.toLowerCase()));if(v){$('#f-city').value=v;found.push('ville')}
+ const p=s.match(/(?:à|au|a)\s+((?:la |l'|le )?(?:salle|église|eglise|hôtel|hotel|paroisse|résidence|residence|jardin|restaurant|domicile|cathédrale|stade|centre|espace|chapiteau|terrasse|école|ecole|université|maison)[^,.;]*)/i);
+ if(p){let pl=p[1].trim();if(v)pl=pl.replace(new RegExp('\\s*(à|a)?\\s*'+v+'.*$','i'),'');$('#f-place').value=pl.charAt(0).toUpperCase()+pl.slice(1);found.push('lieu')}
+ const n=s.match(/(?:mariage|pré-dot|prédot|dot|présentation|fiançailles|anniversaire|baptême|bapteme|communion|hommage|mémoire|memoire|retraite|grades?|académiques?|diplômes?|défense|soutenance|grâce)\s+(?:de\s+|d'|du\s+)?((?:l'|le |la )?(?:(?:Ir|Dr|Prof|Me|Mr|Mme)\.?\s+|Ingénieur\s+|Docteur\s+)?\p{Lu}[\p{L}'-]+(?:\s+(?:et|&)\s+\p{Lu}[\p{L}'-]+|\s+\p{Lu}[\p{L}'-]+){0,2})/u);
+ if(n){$('#f-title').value=(['mariage','fiancailles','dot','predot','presentation'].includes(cur.type)?n[1].replace(/\s+et\s+/,' & '):n[1]);found.push('nom')}
+ else if(!$('#f-title').value)$('#f-title').value=s.split(/\s+le\s+|,/)[0].slice(0,60);
+ const prevMsg=Object.values(MSG);if(!$('#f-msg').value||prevMsg.includes($('#f-msg').value))$('#f-msg').value=MSG[cur.type];
+ $('#parseMsg').textContent=found.length?'Repéré : '+found.join(', ')+'. Vérifiez les champs.':'Rien repéré, remplissez les champs à la main.';
+ renderForm();
+};
+
+window.sauver=()=>{
+ const o=readForm();if(!o.title){modal('<p>Donnez au moins un titre à votre événement.</p>');return}
+ if(editId){const e=db.events.find(x=>x.id===editId);Object.assign(e,o);curEv=e}
+ else{const e=Object.assign({id:uid(6),guests:[],tables:[],created:Date.now()},o);db.events.unshift(e);curEv=e}
+ save();editId=null;location.hash='e-'+curEv.id;
+};
+window.editer=()=>{editId=curEv.id;cur={type:curEv.type,theme:curEv.theme};F.forEach(f=>$('#f-'+f).value=curEv[f]||'');go('creer')};
+
+/* ---------- list ---------- */
+const counts=e=>{const g=e.guests;const oui=g.filter(x=>x.status==='oui');return{tot:g.length,oui:oui.length,non:g.filter(x=>x.status==='non').length,att:g.filter(x=>x.status==='attente').length,places:oui.reduce((a,x)=>a+1+(+x.plus||0),0),entres:g.filter(x=>x.checked).length}};
+function renderList(){
+ $('#base').value=db.base||'';
+ if(!db.events.length){$('#evlist').innerHTML=`<div class="empty card" style="grid-column:1/-1"><h3>Aucun événement pour l'instant</h3><p class="small">Créez votre première invitation, c'est gratuit.</p><button onclick="nouveau()">Créer une invitation</button></div>`;return}
+ $('#evlist').innerHTML=db.events.map(e=>{const c=counts(e);const w=x=>c.tot?x/c.tot*100:0;return`<div class="card"><span class="pill p-attente">${esc((TYPES.find(t=>t[0]===e.type)||[0,'Autre'])[1])}</span><h3 style="margin-top:10px">${esc(e.title)}</h3><div class="meta">${esc(fmtDate(e.date,e.time))}<br>${esc([e.place,e.city].filter(Boolean).join(', '))}</div><div class="bar"><i style="width:${w(c.oui)}%;background:var(--ok)"></i><i style="width:${w(c.non)}%;background:var(--no)"></i><i style="width:${w(c.att)}%;background:var(--gold)"></i></div><div class="small">${c.oui} confirmés · ${c.non} absents · ${c.att} en attente</div><div class="row" style="margin-top:14px"><a class="btn" href="#e-${esc(e.id)}">Ouvrir</a><button class="btn2" data-del="${esc(e.id)}">Supprimer</button></div></div>`}).join('');
+}
+$('#evlist').addEventListener('click',e=>{const id=e.target.dataset.del;if(!id)return;modal('<p>Supprimer cet événement et toute sa liste d\'invités ?</p>',[['Annuler',null,'btn2'],['Supprimer',()=>{db.events=db.events.filter(x=>x.id!==id);save();renderList()},'btn3']])});
+$('#base').addEventListener('change',()=>{db.base=$('#base').value.trim();save()});
+window.exporter=()=>copy(JSON.stringify(db),'Sauvegarde copiée : gardez-la dans un message ou un fichier.');
+window.importerSauv=()=>modal('<label style="margin-top:0">Collez votre sauvegarde</label><textarea id="impTxt" rows="6"></textarea>',[['Annuler',null,'btn2'],['Restaurer',()=>{try{const o=JSON.parse($('#impTxt').value);if(!o.events)throw 0;db=Object.assign({events:[],base:''},o);save();renderList();toast('Sauvegarde restaurée')}catch(e){toast('Sauvegarde invalide');return false}}]]);
+
+/* ---------- event detail ---------- */
+let tab='invites';
+function renderEv(){
+ const e=curEv;$('#eTitle').textContent=e.title;$('#eMeta').textContent=[fmtDate(e.date,e.time),[e.place,e.city].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
+ const c=counts(e);
+ $('#stats').innerHTML=[['Invités',c.tot],['Confirmés',c.oui],['Absents',c.non],['En attente',c.att],['Places à prévoir',c.places]].map(([l,v])=>`<div class="card"><b>${v}</b><span class="small">${l}</span></div>`).join('');
+ document.querySelectorAll('#subtabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+ ['invites','reponses','plan','billets'].forEach(t=>$('#t-'+t).classList.toggle('hide',t!==tab));
+ if(tab==='invites')renderGuests();if(tab==='plan')renderTables();if(tab==='billets')renderTickets();
+}
+$('#subtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;renderEv()});
+
+const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
+const baseUrl=()=>(db.base||(location.origin+location.pathname)).replace(/#.*$/,'');
+function invLink(e,g){const p={e:{id:e.id,type:e.type,theme:e.theme,title:e.title,hosts:e.hosts,date:e.date,time:e.time,place:e.place,city:e.city,dress:e.dress,msg:e.msg,phone:e.phone}};if(g)p.g={id:g.id,n:g.name};return baseUrl()+'#i='+enc(p)}
+const waNum=p=>{let n=String(p||'').replace(/\D/g,'');if(n.startsWith('0'))n='243'+n.slice(1);if(n.length===9)n='243'+n;return n};
+function waShare(e,g){const t=`${g?'Bonjour '+g.name+',\n\n':''}${KICK[e.type]||''} ${e.title}\n${fmtDate(e.date,e.time)}\n${[e.place,e.city].filter(Boolean).join(', ')}\n\nOuvrez votre invitation et confirmez votre présence ici :\n${invLink(e,g)}`;return'https://wa.me/'+(g&&g.phone?waNum(g.phone):'')+'?text='+encodeURIComponent(t)}
+
+function renderGuests(){
+ const e=curEv;const q=$('#search').value.trim().toLowerCase();
+ const list=e.guests.filter(g=>!q||g.name.toLowerCase().includes(q));
+ $('#noGuest').textContent=e.guests.length?'':'Ajoutez vos premiers invités ci-dessus.';
+ const lab={oui:'Confirmé',non:'Absent',attente:'En attente'};
+ const opts=g=>`<option value="">—</option>`+e.tables.map(t=>`<option ${g.table===t.name?'selected':''}>${esc(t.name)}</option>`).join('');
+ $('#guestRows').innerHTML=list.map(g=>`<tr data-id="${esc(g.id)}"><td><b>${esc(g.name)}</b>${g.phone?`<div class="small">${esc(g.phone)}</div>`:''}${g.diet?`<div class="small">Régime : ${esc(g.diet)}</div>`:''}${g.note?`<div class="small">« ${esc(g.note)} »</div>`:''}</td>
+ <td><select class="mini" data-f="status" aria-label="Statut">${['attente','oui','non'].map(s=>`<option value="${s}" ${g.status===s?'selected':''}>${lab[s]}</option>`).join('')}</select></td>
+ <td><input class="mini" data-f="plus" type="number" min="0" value="${+g.plus||0}" style="width:70px" aria-label="Accompagnants"></td>
+ <td><select class="mini" data-f="table" aria-label="Table">${opts(g)}</select></td>
+ <td><div class="row" style="gap:6px"><a class="btn wa mini" href="${esc(waShare(e,g))}" target="_blank" rel="noopener">WhatsApp</a><button class="btn2 mini" data-a="link">Lien</button><button class="btn2 mini" data-a="del" aria-label="Retirer">✕</button></div></td></tr>`).join('');
+}
+$('#search').addEventListener('input',renderGuests);
+$('#guestRows').addEventListener('change',ev=>{const tr=ev.target.closest('tr');const f=ev.target.dataset.f;if(!tr||!f)return;const g=curEv.guests.find(x=>x.id===tr.dataset.id);g[f]=f==='plus'?Math.max(0,+ev.target.value||0):ev.target.value;save();renderEv()});
+$('#guestRows').addEventListener('click',ev=>{const a=ev.target.dataset.a;if(!a)return;const tr=ev.target.closest('tr');const g=curEv.guests.find(x=>x.id===tr.dataset.id);
+ if(a==='link')copy(invLink(curEv,g),'Lien personnel de '+g.name+' copié');
+ if(a==='del')modal('<p>Retirer '+esc(g.name)+' de la liste ?</p>',[['Annuler',null,'btn2'],['Retirer',()=>{curEv.guests=curEv.guests.filter(x=>x!==g);save();renderEv()},'btn3']])});
+window.ajouterInvites=()=>{const lines=$('#addNames').value.split('\n').map(l=>l.trim()).filter(Boolean);lines.forEach(l=>{const[n,...p]=l.split(',');curEv.guests.push({id:uid(),name:n.trim(),phone:p.join(',').trim(),status:'attente',plus:0,diet:'',note:'',table:'',checked:false})});$('#addNames').value='';save();renderEv();if(lines.length)toast(lines.length+' invité(s) ajouté(s)')};
+
+window.importerReponses=()=>{const txt=$('#pasteRsvp').value;const re=/#SAMMTIK\|([^|\s]+)\|([^|\s]*)\|(oui|non)\|(\d+)\|([^|\n]*)\|?([^|\n]*)\|?([^\n]*)/g;let m,n=0,added=0;
+ while((m=re.exec(txt))){if(m[1]!==curEv.id)continue;let g=curEv.guests.find(x=>x.id===m[2]);if(!g){g={id:m[2]||uid(),name:(m[6]||'Invité').trim(),phone:'',status:'attente',plus:0,diet:'',note:'',table:'',checked:false};curEv.guests.push(g);added++}
+  g.status=m[3];g.plus=+m[4];g.diet=m[5].trim()==='Aucun'?'':m[5].trim();if(m[6]&&m[6].trim())g.name=m[6].trim();if(m[7])g.note=m[7].trim();n++}
+ save();$('#impMsg').textContent=n?`${n} réponse(s) mise(s) à jour${added?', dont '+added+' nouvel(s) invité(s)':''}.`:'Aucun code #SAMMTIK de cet événement trouvé.';if(n){$('#pasteRsvp').value='';renderEv()}};
+
+function renderTables(){const e=curEv;if(!e.tables.length){$('#tables').innerHTML='<p class="small">Aucune table pour l\'instant.</p>';return}
+ $('#tables').innerHTML=e.tables.map((t,i)=>{const gs=e.guests.filter(g=>g.table===t.name);const used=gs.reduce((a,g)=>a+1+(+g.plus||0),0);return`<div class="tbl ${used>t.cap?'full':''}"><div><b>${esc(t.name)}</b><div class="small">${used} / ${t.cap} places</div><ul>${gs.slice(0,6).map(g=>`<li>${esc(g.name)}${+g.plus?' +'+g.plus:''}</li>`).join('')}${gs.length>6?`<li>et ${gs.length-6} autres</li>`:''}</ul><button class="btn2 mini" data-ti="${i}" style="margin-top:6px">Retirer</button></div></div>`}).join('')}
+$('#tables').addEventListener('click',ev=>{const i=ev.target.dataset.ti;if(i==null)return;const t=curEv.tables[i];curEv.guests.forEach(g=>{if(g.table===t.name)g.table=''});curEv.tables.splice(i,1);save();renderTables()});
+window.ajouterTable=()=>{const n=$('#tName').value.trim()||'Table '+(curEv.tables.length+1);if(curEv.tables.some(t=>t.name===n)){toast('Ce nom existe déjà');return}curEv.tables.push({name:n,cap:Math.max(1,+$('#tCap').value||8)});$('#tName').value='';save();renderTables()};
+
+function qr(el,text,size){el.innerHTML='';if(window.QRCode)new QRCode(el,{text,width:size,height:size,correctLevel:QRCode.CorrectLevel.M});else el.textContent=text}
+function renderTickets(){const e=curEv;const gs=e.guests.filter(g=>g.status==='oui');
+ if(!gs.length){$('#tickets').innerHTML='<p class="small">Aucun invité confirmé pour l\'instant.</p>';return}
+ $('#tickets').innerHTML=gs.map(g=>`<div class="card" style="text-align:center"><b>${esc(g.name)}</b><div class="small">${+g.plus?'+'+g.plus+' accompagnant(s)':'Seul(e)'}${g.table?' · '+esc(g.table):''}</div><div class="q" data-q="${esc(g.id)}" style="display:inline-block;background:#fff;padding:8px;border-radius:10px;margin:10px 0"></div><div style="font-family:Unbounded;font-size:20px">${esc(g.id)}</div>${g.checked?'<span class="pill p-oui">Déjà entré</span>':''}</div>`).join('');
+ document.querySelectorAll('#tickets .q').forEach(d=>qr(d,'SAMMTIK|'+e.id+'|'+d.dataset.q,140));
+}
+
+/* ---------- image ---------- */
+window.imageInvitation=()=>{const e=curEv;const W=1080,H=1350;const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ const pal={or:['#0f0f10','#f0d38a'],wax:['#c4512b','#fff5e1'],bleu:['#0b4fc4','#ffffff'],lilas:['#efe6ff','#3b2470'],blanc:['#ffffff','#16133a']}[e.theme]||['#0f0f10','#f0d38a'];
+ x.fillStyle=pal[0];x.fillRect(0,0,W,H);x.strokeStyle=pal[1];x.lineWidth=6;x.strokeRect(50,50,W-100,H-100);x.lineWidth=2;x.strokeRect(70,70,W-140,H-140);
+ x.fillStyle=pal[1];x.textAlign='center';
+ const wrap=(t,y,font,lh,maxW=860)=>{x.font=font;const words=String(t).split(' ');let line='';for(const w of words){const test=line?line+' '+w:w;if(x.measureText(test).width>maxW&&line){x.fillText(line,W/2,y);y+=lh;line=w}else line=test}if(line){x.fillText(line,W/2,y);y+=lh}return y};
+ let y=260;y=wrap(KICK[e.type]||'','italic 44px "Playfair Display", serif',56);y+=40;y=wrap(e.title,'600 96px "Playfair Display", serif',108);
+ if(e.hosts){y+=10;y=wrap(e.hosts,'40px Manrope, sans-serif',52)}
+ y+=30;x.fillRect(W/2-80,y,160,3);y+=90;y=wrap(fmtDate(e.date,e.time),'700 46px Manrope, sans-serif',58);y=wrap([e.place,e.city].filter(Boolean).join(', '),'42px Manrope, sans-serif',54);
+ if(e.msg){y+=30;y=wrap(e.msg,'36px Manrope, sans-serif',50,820)}
+ if(e.dress){y+=20;wrap('Tenue : '+e.dress,'italic 36px "Playfair Display", serif',48)}
+ x.font='28px Manrope, sans-serif';x.globalAlpha=.7;x.fillText('Réponse souhaitée'+(e.phone?' au '+e.phone:'')+' · SAMMTIK ÉVENTS',W/2,H-110);
+ const url=c.toDataURL('image/png');
+ modal(`<h3 style="font-size:18px">Image de l'invitation</h3><img src="${url}" alt="Invitation" style="width:100%;border-radius:12px"><p class="small">Sur téléphone : appui long sur l'image puis « Enregistrer », et partagez-la en statut ou en message WhatsApp.</p><a class="btn" download="invitation-${esc(e.id)}.png" href="${url}">Télécharger</a> <a class="btn wa" href="${esc(waShare(e,null))}" target="_blank" rel="noopener">Partager le lien général</a>`)};
+
+/* ---------- check-in ---------- */
+function renderCk(){const s=$('#ckEvent');s.innerHTML=db.events.map(e=>`<option value="${esc(e.id)}">${esc(e.title)}</option>`).join('')||'<option value="">Aucun événement</option>';if(curEv)s.value=curEv.id;ckCount()}
+function ckCount(){const e=db.events.find(x=>x.id===$('#ckEvent').value);$('#ckCount').textContent=e?(()=>{const c=counts(e);return`Entrés : ${c.entres} sur ${c.oui} confirmés (${c.places} places prévues).`})():''}
+$('#ckEvent').addEventListener('change',ckCount);
+function checkCode(raw){const e=db.events.find(x=>x.id===$('#ckEvent').value);if(!e)return;let code=String(raw).trim();const p=code.split('|');if(p[0]==='SAMMTIK'){if(p[1]!==e.id){res('no','Billet d\'un autre événement.');return}code=p[2]}code=code.toUpperCase();
+ const g=e.guests.find(x=>x.id===code);
+ if(!g)res('no','Code inconnu : '+code);
+ else if(g.status!=='oui')res('no',g.name+' n\'a pas confirmé sa présence.');
+ else if(g.checked)res('warn',g.name+' est déjà entré(e).');
+ else{g.checked=true;save();res('ok',g.name+(+g.plus?' + '+g.plus+' accompagnant(s)':'')+(g.table?' · '+g.table:''))}
+ ckCount()}
+function res(k,t){const col={ok:'var(--ok)',no:'var(--no)',warn:'var(--gold)'}[k];$('#ckRes').innerHTML=`<div style="background:${col};color:${k==='warn'?'#1b1446':'#fff'};padding:18px;border-radius:14px;font-weight:700;font-size:18px">${k==='ok'?'Bienvenue ! ':''}${esc(t)}</div>`}
+window.verifier=()=>{checkCode($('#ckCode').value);$('#ckCode').value=''};
+$('#ckCode').addEventListener('keydown',e=>{if(e.key==='Enter')verifier()});
+let scan=null;
+window.scanner=()=>{const start=()=>{try{scan=new Html5Qrcode('reader');let last='';scan.start({facingMode:'environment'},{fps:10,qrbox:220},t=>{if(t===last)return;last=t;checkCode(t);setTimeout(()=>last='',3000)}).catch(()=>{$('#reader').innerHTML='<p class="small">Caméra indisponible ici. Saisissez le code à 5 caractères à la main.</p>'})}catch(e){$('#reader').innerHTML='<p class="small">Caméra indisponible ici.</p>'}};
+ if(window.Html5Qrcode)return start();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js';s.onload=start;s.onerror=()=>{$('#reader').innerHTML='<p class="small">Scanner indisponible. Saisissez le code à la main.</p>'};document.head.appendChild(s)};
+
+/* ---------- guest view ---------- */
+let inv=null;
+function openInvite(s){try{inv=dec(s)}catch(e){show('accueil');return}
+ show('invite');const e=inv.e;$('#invCard').innerHTML=cardHTML(e,inv.g&&inv.g.n);tick();
+ $('#invHello').textContent=inv.g?'Bonjour '+inv.g.n+', merci de nous dire si vous serez là.':'Merci de nous dire si vous serez là.';
+ if(inv.g)$('#rName').value=inv.g.n;
+ $('#waNum').textContent=e.phone?'Votre réponse sera envoyée sur WhatsApp au '+e.phone+'.':'';
+ choix('oui')}
+window.choix=c=>{rsvp=c;$('#yOui').classList.toggle('on',c==='oui');$('#yNon').classList.toggle('on',c==='non');$('#ouiFields').classList.toggle('hide',c!=='oui');majWa()};
+['rName','rPlus','rDiet','rNote'].forEach(i=>$('#'+i).addEventListener('input',majWa));
+function majWa(){if(!inv)return;const e=inv.e;const gid=inv.g?inv.g.id:uid();if(!inv.g)inv.gNew=inv.gNew||gid;const id=inv.g?inv.g.id:inv.gNew;
+ const name=$('#rName').value.trim()||(inv.g?inv.g.n:'');const plus=rsvp==='oui'?$('#rPlus').value:'0';const diet=$('#rDiet').value.trim()||'Aucun';const note=$('#rNote').value.trim().replace(/\|/g,'/');
+ const t=(rsvp==='oui'?`Bonjour, ici ${name||'un invité'}. Je confirme ma présence à « ${e.title} »${+plus?' avec '+plus+' accompagnant(s)':''}.`:`Bonjour, ici ${name||'un invité'}. Je ne pourrai malheureusement pas être présent(e) à « ${e.title} ».`)+(note?'\n'+note:'')+`\n\n#SAMMTIK|${e.id}|${id}|${rsvp}|${plus}|${diet.replace(/\|/g,'/')}|${name.replace(/\|/g,'/')}|${note}`;
+ $('#sendWa').href='https://wa.me/'+waNum(e.phone)+'?text='+encodeURIComponent(t);
+ const ok=rsvp==='oui';$('#myTicket').classList.toggle('hide',!ok);if(ok){$('#myCode').textContent=id;qr($('#myQr'),'SAMMTIK|'+e.id+'|'+id,150)}}
+
+/* ---------- countdown ---------- */
+function tick(){document.querySelectorAll('.count').forEach(el=>{const d=el.dataset.d;if(!d){el.innerHTML='';return}const[y,m,j]=d.split('-').map(Number);const[h,mi]=(el.dataset.t||'00:00').split(':').map(Number);const ms=new Date(y,m-1,j,h||0,mi||0)-new Date();if(ms<=0){el.innerHTML='<div><b>Jour J</b></div>';return}const D=Math.floor(ms/864e5),H=Math.floor(ms/36e5)%24,M=Math.floor(ms/6e4)%60;el.innerHTML=`<div><b>${D}</b>jours</div><div><b>${H}</b>heures</div><div><b>${M}</b>min</div>`})}
+setInterval(tick,30000);
+
+route();
+}
+</script>
+</body>
+</html>
