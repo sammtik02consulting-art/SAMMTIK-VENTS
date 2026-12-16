@@ -260,7 +260,8 @@ nav.tabs a.on{background:rgba(255,255,255,.12);color:#fff}
 <style>
 .ehead{background:var(--indigo);color:#fff;padding:26px 0}
 .ehead h1{font-size:clamp(24px,4vw,36px)}.ehead p{color:#d9d4ff;margin:0}
-.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:-22px 0 20px}
+.trk{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0}.trk span{font-size:12px;padding:2px 7px;border-radius:99px;background:var(--line);color:var(--ink)}.trk .off{opacity:.6}.trk .on{background:#e3e8ff;color:#0c1572}.trk .ok{background:#d8f5e3;color:#11643a}
+.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:-22px 0 20px}
 .stats .card{padding:14px}.stats b{font-family:Unbounded;font-size:28px;display:block}
 .subtabs{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:18px}
 .subtabs button{background:none;color:var(--mute);border-radius:0;border-bottom:3px solid transparent;padding:0 14px}
@@ -281,7 +282,7 @@ th{font-size:13px;color:var(--mute);font-weight:600}
  <section class="ehead"><div class="wrap"><div class="row" style="justify-content:space-between"><div><h1 id="eTitle"></h1><p id="eMeta"></p></div><div class="row"><button class="btn2" style="color:#fff;border-color:#4a4280" onclick="editer()">Modifier</button><button onclick="imageInvitation()">Créer l'affiche</button></div></div></div></section>
  <div class="wrap" style="padding-bottom:48px">
   <div class="stats" id="stats"></div>
-  <div class="card" style="margin-bottom:18px"><h3 style="font-size:17px">Lien de l'invitation à envoyer aux invités</h3><div class="row"><input id="evLink" readonly style="flex:1;min-width:200px;font-size:14px"><button onclick="copierLien()">Copier</button><a id="evWa" class="btn wa" target="_blank" rel="noopener">WhatsApp</a><button class="btn2" onclick="apercu()">Voir l'animation</button></div><p class="small" style="margin-bottom:0">Ce lien ouvre l'invitation animée. Pour un lien personnalisé au nom de chaque invité, utilisez le bouton WhatsApp de la liste ci-dessous.</p></div>
+  <div class="card" style="margin-bottom:18px"><h3 style="font-size:17px">Lien de l'invitation à envoyer aux invités</h3><div class="row"><input id="evLink" readonly style="flex:1;min-width:200px;font-size:14px"><button onclick="copierLien()">Copier</button><a id="evWa" class="btn wa" target="_blank" rel="noopener">WhatsApp</a><a id="evSms" class="btn btn2">SMS</a><button class="btn2" onclick="partager(curEv,null)">Partager (Facebook, Telegram, e-mail…)</button><button class="btn2" onclick="apercu()">Voir l'animation</button></div><p class="small" style="margin-bottom:0">Ce lien ouvre l'invitation animée. Pour un lien personnalisé au nom de chaque invité, utilisez le bouton WhatsApp de la liste ci-dessous. Les ouvertures et les réponses des invités arrivent automatiquement dans la liste (ouvrez l'application au moins une fois par jour).</p></div>
   <div class="subtabs" id="subtabs">
    <button data-t="invites" class="on">Invités</button><button data-t="reponses">Importer des réponses</button><button data-t="plan">Plan de table</button><button data-t="billets">Billets QR</button>
   </div>
@@ -358,7 +359,7 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 </style>
 <div id="env" class="env hide" role="dialog" aria-label="Invitation"><p id="envTo"></p><div class="envelope" id="envelope"><div class="bk"></div><div class="lt" id="envLt"></div><div class="fr"></div><div class="fl"></div><div class="seal" id="envSeal"></div></div><button id="envBtn">Ouvrir l'invitation</button></div>
 <canvas id="petals" class="hide"></canvas>
-<main id="v-invite" class="view hide"><button class="backOrg hide" id="backOrg" onclick="history.back()">← Retour</button><button id="musBtn" class="hide" style="position:fixed;top:12px;right:12px;z-index:30;min-height:38px;font-size:14px">♪ Pause</button><div class="box">
+<main id="v-invite" class="view hide"><button class="backOrg hide" id="backOrg" onclick="history.back()">← Retour</button><button id="musBtn" class="hide" style="position:fixed;top:12px;right:12px;z-index:30;min-height:38px;font-size:14px">♪ Arrêter la musique</button><div class="box">
  <div id="invCard"></div>
  <div class="card rsvp" id="rsvpBox">
   <h3 style="font-size:18px">Votre réponse</h3>
@@ -370,7 +371,7 @@ th{font-size:13px;color:var(--mute);font-weight:600}
    <label for="rDiet">Régime ou allergie</label><input id="rDiet" placeholder="Aucun">
   </div>
   <label for="rNote">Petit mot pour les hôtes</label><textarea id="rNote" rows="2"></textarea>
-  <a id="sendWa" class="btn wa" style="width:100%;margin-top:14px" target="_blank" rel="noopener">Envoyer ma réponse par WhatsApp</a>
+  <button id="sendDirect" style="width:100%;margin-top:14px">Envoyer ma réponse</button><p id="sentOk" class="hide" style="margin:10px 0 0;padding:10px;border-radius:10px;background:#d8f5e3;color:#11643a;font-weight:700;text-align:center">Merci ! Votre réponse a bien été envoyée aux hôtes ✓</p><a id="sendWa" class="btn wa btn2" style="width:100%;margin-top:10px" target="_blank" rel="noopener">Prévenir aussi par WhatsApp</a>
   <p class="small" id="waNum"></p>
   <div id="myTicket" class="hide" style="text-align:center;margin-top:14px"><p style="font-weight:700;margin:0">Votre billet d'entrée</p><div id="myQr" style="display:inline-block;background:#fff;padding:10px;border-radius:12px;margin-top:8px"></div><p id="myCode" style="font-family:Unbounded;font-size:22px;margin:6px 0 0"></p><p class="small">Faites une capture d'écran et présentez-la à l'entrée.</p></div>
  </div>
@@ -400,7 +401,7 @@ const uid=(n=5)=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=
 const KEY='sammtik-events-v1';
 let db={events:[],base:''};
 try{const r=localStorage.getItem(KEY);if(r)db=Object.assign(db,JSON.parse(r))}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+let warned=false;const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){if(!warned){warned=true;setTimeout(()=>toast('Mémoire du téléphone pleine : supprimez un ancien événement ou une photo'),300)}}};
 
 const TYPES=[['mariage','Mariage'],['presentation','Présentation'],['predot','Pré-dot'],['dot','Dot'],['fiancailles','Fiançailles'],['collation','Collation des grades'],['diplome','Remise de diplômes / fin d\'études'],['defense','Défense de mémoire / thèse'],['anniversaire','Anniversaire'],['bapteme','Baptême'],['communion','Communion / confirmation'],['actiongrace','Culte d\'action de grâce'],['deuil','Deuil / hommage'],['retraite','Départ à la retraite'],['inauguration','Inauguration / lancement'],['conference','Conférence / atelier'],['gala','Gala / dîner'],['concert','Concert / spectacle'],['famille','Réunion de famille'],['autre','Autre']];
 const KICK={mariage:'Vous êtes invités au mariage de',presentation:'Vous êtes conviés à la cérémonie de présentation de',predot:'Vous êtes conviés à la cérémonie de pré-dot de',dot:'Vous êtes conviés à la cérémonie de dot de',fiancailles:'Vous êtes invités aux fiançailles de',collation:'Vous êtes cordialement invité(e) à la collation des grades académiques de',diplome:'Vous êtes invité(e) à la remise de diplômes de',defense:'Vous êtes invité(e) à la défense publique de',anniversaire:'Venez fêter l\'anniversaire de',bapteme:'Vous êtes invités au baptême de',communion:'Vous êtes invités à la communion de',actiongrace:'Vous êtes invités au culte d\'action de grâce de',deuil:'Hommage et recueillement en mémoire de',retraite:'Vous êtes invité(e) à célébrer le départ à la retraite de',inauguration:'Vous êtes invité(e) à l\'inauguration de',conference:'Vous êtes invité(e) à',gala:'Vous êtes invité(e) au',concert:'Vous êtes invité(e) au',famille:'Vous êtes invités à la réunion de la famille',autre:'Vous êtes invité(e) à'};
@@ -453,8 +454,28 @@ function playSong(key){stopSong();const S=SONGS[key];if(!S)return;try{
  loop();loop();const iv=setInterval(()=>{if(start-A.currentTime<total*beat)loop()},1000);player={A,iv,master};}catch(e){}}
 function stopSong(){if(player){clearInterval(player.iv);try{player.master.gain.linearRampToValueAtTime(0,player.A.currentTime+.4);setTimeout(()=>player&&player.A.close(),500)}catch(e){}player=null}const y=document.getElementById('ytBox');if(y)y.remove()}
 const ytId=u=>{const m=String(u||'').match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([A-Za-z0-9_-]{11})/);return m?m[1]:''};
-function playYT(id){stopSong();if(!/^[A-Za-z0-9_-]{11}$/.test(id))return;const d=document.createElement('div');d.id='ytBox';d.style.cssText='position:fixed;right:10px;bottom:10px;z-index:48;width:180px;border-radius:12px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.4);background:#000';d.innerHTML=`<iframe width="180" height="101" src="https://www.youtube.com/embed/${id}?autoplay=1&loop=1&playlist=${id}&playsinline=1&rel=0" allow="autoplay; encrypted-media" allowfullscreen style="border:0;display:block"></iframe>`;document.body.appendChild(d)}
-function startMusic(e){if(e.music==='yt'&&e.yt)playYT(e.yt);else if(SONGS[e.music])playSong(e.music);const b=$('#musBtn');if(b){b.classList.toggle('hide',!(e.music&&e.music!=='aucune'));b.textContent='♪ Pause'}}
+function playYT(id){stopSong();if(!/^[A-Za-z0-9_-]{11}$/.test(id))return;const d=document.createElement('div');d.id='ytBox';d.style.cssText='position:fixed;left:-400px;bottom:0;width:200px;height:120px;opacity:0;pointer-events:none;z-index:-1';d.setAttribute('aria-hidden','true');d.innerHTML=`<iframe width="200" height="120" src="https://www.youtube.com/embed/${id}?autoplay=1&loop=1&playlist=${id}&playsinline=1&rel=0" allow="autoplay; encrypted-media" allowfullscreen style="border:0;display:block"></iframe>`;document.body.appendChild(d)}
+function startMusic(e){if(e.music==='yt'&&e.yt)playYT(e.yt);else if(SONGS[e.music])playSong(e.music);const b=$('#musBtn');if(b){b.classList.toggle('hide',!(e.music&&e.music!=='aucune'));b.textContent='♪ Arrêter la musique'}}
+
+/* ---------- suivi automatique des invités (ntfy.sh, sans compte) ---------- */
+const NTFY='https://ntfy.sh/';
+const topicOf=e=>{if(!e.topic){e.topic='se'+uid(14).toLowerCase()}return e.topic};
+function sendTrack(topic,obj){if(!topic||!/^[a-z0-9]{6,40}$/.test(topic))return Promise.resolve(false);return fetch(NTFY+topic,{method:'POST',body:JSON.stringify(obj)}).then(r=>r.ok).catch(()=>false)}
+let syncing=false;
+async function syncEvent(e){if(!e.topic)return 0;let txt='';try{const r=await fetch(NTFY+e.topic+'/json?poll=1&since='+(e.since||'all'));if(!r.ok)return 0;txt=await r.text()}catch(err){return 0}
+ let n=0;txt.split('\n').filter(Boolean).forEach(line=>{let m;try{m=JSON.parse(line)}catch(err){return}if(m.event!=='message')return;e.since=m.id;let o;try{o=JSON.parse(m.message)}catch(err){return}
+  const gid=String(o.g||'').slice(0,12).replace(/[^A-Za-z0-9]/g,'');if(!gid)return;let g=e.guests.find(x=>x.id===gid);
+  if(!g){g={id:gid,name:String(o.n||'Invité').slice(0,60),phone:'',status:'attente',plus:0,diet:'',note:'',table:'',checked:false,viaLien:true};e.guests.push(g)}
+  const when=(m.time||0)*1000;
+  if(o.t==='vu'){if(!g.seen)g.seen=when}
+  else if(o.t==='rsvp'){if(!g.answered||when>g.answered){g.status=o.s==='non'?'non':'oui';g.plus=Math.max(0,Math.min(20,+o.p||0));g.diet=String(o.d||'').slice(0,80).replace(/^Aucun$/,'');if(o.n)g.name=String(o.n).slice(0,60);g.note=String(o.m||'').slice(0,200);g.answered=when;if(!g.seen)g.seen=when;n++}}});
+ return n}
+async function syncAll(){if(syncing||!db.events.some(e=>e.topic))return;syncing=true;let tot=0;for(const e of db.events)tot+=await syncEvent(e);syncing=false;save();
+ if(tot)toast(tot===1?'1 nouvelle réponse d\'invité':tot+' nouvelles réponses d\'invités');
+ const v=document.querySelector('.view:not(.hide)');if(v&&v.id==='v-evenement'&&curEv)renderEv();if(v&&v.id==='v-evenements')renderList()}
+setInterval(()=>{if(!document.hidden&&$('#v-invite').classList.contains('hide'))syncAll()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('#v-invite').classList.contains('hide'))syncAll()});
+const ago=t=>{if(!t)return'';const d=new Date(t);return d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};
 
 /* ---------- routing ---------- */
 const VIEWS=['accueil','creer','evenements','evenement','controle','invite'];
@@ -550,10 +571,10 @@ window.importerSauv=()=>modal('<label style="margin-top:0">Collez votre sauvegar
 
 /* ---------- event detail ---------- */
 let tab='invites';
-function renderEv(){
- const e=curEv;$('#evLink').value=invLink(e,null);$('#evWa').href=waShare(e,null);$('#eTitle').textContent=e.title;$('#eMeta').textContent=[fmtDate(e.date,e.time),[e.place,e.city].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
+function renderEv(){if(!renderEv.busy){renderEv.busy=1;syncEvent(curEv).then(n=>{renderEv.busy=0;if(n){save();toast(n+' nouvelle(s) réponse(s)');renderEv()}})}
+ const e=curEv;$('#evLink').value=invLink(e,null);$('#evWa').href=waShare(e,null);$('#evSms').href=smsLink(e,null);$('#eTitle').textContent=e.title;$('#eMeta').textContent=[fmtDate(e.date,e.time),[e.place,e.city].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
  const c=counts(e);
- $('#stats').innerHTML=[['Invités',c.tot],['Confirmés',c.oui],['Absents',c.non],['En attente',c.att],['Places à prévoir',c.places]].map(([l,v])=>`<div class="card"><b>${v}</b><span class="small">${l}</span></div>`).join('');
+ $('#stats').innerHTML=[['Invités',c.tot],['Confirmés',c.oui],['Absents',c.non],['En attente',c.att],['Places à prévoir',c.places],['Ont ouvert',e.guests.filter(x=>x.seen).length]].map(([l,v])=>`<div class="card"><b>${v}</b><span class="small">${l}</span></div>`).join('');
  document.querySelectorAll('#subtabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
  ['invites','reponses','plan','billets'].forEach(t=>$('#t-'+t).classList.toggle('hide',t!==tab));
  if(tab==='invites')renderGuests();if(tab==='plan')renderTables();if(tab==='billets')renderTickets();
@@ -563,8 +584,11 @@ $('#subtabs').addEventListener('click',e=>{const b=e.target.closest('button');if
 const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
 const baseUrl=()=>(db.base||(location.origin+location.pathname)).replace(/#.*$/,'');
-function invLink(e,g){const p={e:{id:e.id,type:e.type,theme:e.theme,title:e.title,hosts:e.hosts,date:e.date,time:e.time,place:e.place,city:e.city,dress:e.dress,msg:e.msg,phone:e.phone,photo:e.photo||'',music:e.music||'',yt:e.yt||''}};if(g)p.g={id:g.id,n:g.name};return baseUrl()+'#i='+enc(p)}
+function invLink(e,g){const p={e:{id:e.id,type:e.type,theme:e.theme,title:e.title,hosts:e.hosts,date:e.date,time:e.time,place:e.place,city:e.city,dress:e.dress,msg:e.msg,phone:e.phone,photo:e.photo||'',music:e.music||'',yt:e.yt||'',tp:topicOf(e)}};if(g)p.g={id:g.id,n:g.name};return baseUrl()+'#i='+enc(p)}
 const waNum=p=>{let n=String(p||'').replace(/\D/g,'');if(n.startsWith('0'))n='243'+n.slice(1);if(n.length===9)n='243'+n;return n};
+function shareText(e,g){return `${g?'Bonjour '+g.name+',\n\n':''}${KICK[e.type]||''} ${tc(e.title)}\n${fmtDate(e.date,e.time)}\n${[e.place,e.city].filter(Boolean).join(', ')}\n\nOuvrez votre invitation et confirmez votre présence ici :\n${invLink(e,g)}`}
+async function partager(e,g){const t=shareText(e,g);if(window.Android&&Android.share){Android.share(t);return}if(navigator.share){try{await navigator.share({title:tc(e.title),text:t});return}catch(err){if(err&&err.name==='AbortError')return}}copy(t,'Invitation copiée : collez-la dans l\'application de votre choix')}
+const smsLink=(e,g)=>'sms:'+(g&&g.phone?String(g.phone).replace(/[^\d+]/g,''):'')+'?body='+encodeURIComponent(shareText(e,g));
 function waShare(e,g){const t=`${g?'Bonjour '+g.name+',\n\n':''}${KICK[e.type]||''} ${e.title}\n${fmtDate(e.date,e.time)}\n${[e.place,e.city].filter(Boolean).join(', ')}\n\nOuvrez votre invitation et confirmez votre présence ici :\n${invLink(e,g)}`;return'https://wa.me/'+(g&&g.phone?waNum(g.phone):'')+'?text='+encodeURIComponent(t)}
 
 function renderGuests(){
@@ -573,16 +597,18 @@ function renderGuests(){
  $('#noGuest').textContent=e.guests.length?'':'Ajoutez vos premiers invités ci-dessus.';
  const lab={oui:'Confirmé',non:'Absent',attente:'En attente'};
  const opts=g=>`<option value="">—</option>`+e.tables.map(t=>`<option ${g.table===t.name?'selected':''}>${esc(t.name)}</option>`).join('');
- $('#guestRows').innerHTML=list.map(g=>`<tr data-id="${esc(g.id)}"><td><b>${esc(g.name)}</b>${g.phone?`<div class="small">${esc(g.phone)}</div>`:''}${g.diet?`<div class="small">Régime : ${esc(g.diet)}</div>`:''}${g.note?`<div class="small">« ${esc(g.note)} »</div>`:''}</td>
+ $('#guestRows').innerHTML=list.map(g=>`<tr data-id="${esc(g.id)}"><td><b>${esc(g.name)}</b><div class="trk">${g.sent?`<span title="${esc(ago(g.sent))}">✓ Envoyé</span>`:'<span class="off">Pas encore envoyé</span>'}${g.seen?`<span class="on">👁 A ouvert ${esc(ago(g.seen))}</span>`:''}${g.answered?`<span class="ok">✉ A répondu ${esc(ago(g.answered))}</span>`:''}${g.viaLien?'<span>via lien général</span>':''}</div>${g.phone?`<div class="small">${esc(g.phone)}</div>`:''}${g.diet?`<div class="small">Régime : ${esc(g.diet)}</div>`:''}${g.note?`<div class="small">« ${esc(g.note)} »</div>`:''}</td>
  <td><select class="mini" data-f="status" aria-label="Statut">${['attente','oui','non'].map(s=>`<option value="${s}" ${g.status===s?'selected':''}>${lab[s]}</option>`).join('')}</select></td>
  <td><input class="mini" data-f="plus" type="number" min="0" value="${+g.plus||0}" style="width:70px" aria-label="Accompagnants"></td>
  <td><select class="mini" data-f="table" aria-label="Table">${opts(g)}</select></td>
- <td><div class="row" style="gap:6px"><a class="btn wa mini" href="${esc(waShare(e,g))}" target="_blank" rel="noopener">WhatsApp</a><button class="btn2 mini" data-a="link">Lien</button><button class="btn2 mini" data-a="del" aria-label="Retirer">✕</button></div></td></tr>`).join('');
+ <td><div class="row" style="gap:6px"><a class="btn wa mini" data-a="sent" href="${esc(waShare(e,g))}" target="_blank" rel="noopener">WhatsApp</a>${g.phone?`<a class="btn btn2 mini" data-a="sent" href="${esc(smsLink(e,g))}">SMS</a>`:''}<button class="btn2 mini" data-a="share">Partager</button><button class="btn2 mini" data-a="link">Lien</button><button class="btn2 mini" data-a="del" aria-label="Retirer">✕</button></div></td></tr>`).join('');
 }
 $('#search').addEventListener('input',renderGuests);
 $('#guestRows').addEventListener('change',ev=>{const tr=ev.target.closest('tr');const f=ev.target.dataset.f;if(!tr||!f)return;const g=curEv.guests.find(x=>x.id===tr.dataset.id);g[f]=f==='plus'?Math.max(0,+ev.target.value||0):ev.target.value;save();renderEv()});
 $('#guestRows').addEventListener('click',ev=>{const a=ev.target.dataset.a;if(!a)return;const tr=ev.target.closest('tr');const g=curEv.guests.find(x=>x.id===tr.dataset.id);
- if(a==='link')copy(invLink(curEv,g),'Lien personnel de '+g.name+' copié');
+ if(a==='sent'){g.sent=Date.now();save();setTimeout(renderGuests,500);return}
+ if(a==='share'){g.sent=Date.now();save();partager(curEv,g);setTimeout(renderGuests,500);return}
+ if(a==='link'){g.sent=g.sent||Date.now();save();copy(invLink(curEv,g),'Lien personnel de '+g.name+' copié');renderGuests()}
  if(a==='del')modal('<p>Retirer '+esc(g.name)+' de la liste ?</p>',[['Annuler',null,'btn2'],['Retirer',()=>{curEv.guests=curEv.guests.filter(x=>x!==g);save();renderEv()},'btn3']])});
 window.ajouterInvites=()=>{const lines=$('#addNames').value.split('\n').map(l=>l.trim()).filter(Boolean);lines.forEach(l=>{const[n,...p]=l.split(',');curEv.guests.push({id:uid(),name:n.trim(),phone:p.join(',').trim(),status:'attente',plus:0,diet:'',note:'',table:'',checked:false})});$('#addNames').value='';save();renderEv();if(lines.length)toast(lines.length+' invité(s) ajouté(s)')};
 
@@ -604,6 +630,7 @@ function renderTickets(){const e=curEv;const gs=e.guests.filter(g=>g.status==='o
 }
 
 /* ---------- image ---------- */
+window.partager=partager;
 window.copierLien=()=>copy($('#evLink').value,'Lien de l\'invitation copié');
 window.apercu=()=>{location.hash='i='+invLink(curEv,null).split('#i=')[1]};
 const PKICK={mariage:'Nous nous marions',presentation:'Présentation officielle',predot:'Cérémonie de pré-dot',dot:'Cérémonie de dot',fiancailles:'Nos fiançailles',collation:'Collation des grades',diplome:'Remise de diplômes',defense:'Défense publique',anniversaire:'Joyeux anniversaire',bapteme:'Baptême',communion:'Communion',actiongrace:'Action de grâce',deuil:'En mémoire de',retraite:'Bonne retraite',inauguration:'Inauguration',gala:'Soirée de gala',concert:'Concert',famille:'Réunion de famille'};
@@ -743,7 +770,7 @@ async function detourer(src){
  // renforcer le masque
  const d=x.getImageData(0,0,c.width,c.height),p=d.data;for(let i=0;i<p.length;i+=4){let a=p[i+3]?p[i+3]:p[i];a=Math.max(0,Math.min(255,(a-70)*1.9));p[i]=p[i+1]=p[i+2]=0;p[i+3]=a}x.putImageData(d,0,0);
  x.globalCompositeOperation='source-in';x.drawImage(img,0,0);try{seg.close()}catch(e){}
- return c.toDataURL('image/png');
+ const w=c.toDataURL('image/webp',.86);return w.startsWith('data:image/webp')?w:c.toDataURL('image/png');
 }
 window.imageInvitation=async()=>{const e=curEv;const o=Object.assign(posterDefaults(e),e.poster||{});
  const inp=(id,lab,v,ph='')=>`<div><label for="po-${id}">${lab}</label><input id="po-${id}" data-k="${id}" value="${esc(v)}" placeholder="${esc(ph)}"></div>`;
@@ -770,7 +797,7 @@ window.imageInvitation=async()=>{const e=curEv;const o=Object.assign(posterDefau
  $('#poReset').addEventListener('click',()=>{o.c1='';o.c2='';o.cn='';$('#po-c1').value=PALS[o.pal].bg1;$('#po-cn').value=PALS[o.pal].name;later()});
  $('#po-flowers').addEventListener('change',ev=>{o.flowers=ev.target.checked;later()});$('#po-cut').addEventListener('change',ev=>{o.cut=ev.target.checked;later()});
  $('#poCut').addEventListener('click',async()=>{if(!e.photoBig){toast('Ajoutez d\'abord une photo');return}$('#poCutMsg').textContent='Détourage en cours… (la première fois, téléchargement de l\'outil ≈ 6 Mo)';try{e.photoCut=await detourer(e.photoBig);o.cut=true;$('#po-cut').checked=true;persist();$('#poCutMsg').textContent='Photo détourée. Si le résultat ne convient pas, importez un PNG détouré (par ex. fait avec remove.bg).';render()}catch(err){$('#poCutMsg').textContent='Le détourage automatique n\'a pas fonctionné ici. Importez un PNG détouré (remove.bg).'}});
- $('#poPng').addEventListener('change',ev=>{const f=ev.target.files[0];if(!f)return;const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{const k=Math.min(1,1100/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);e.photoCut=c.toDataURL('image/png');o.cut=true;$('#po-cut').checked=true;persist();$('#poCutMsg').textContent='PNG détouré importé.';URL.revokeObjectURL(u);render()};im.src=u});
+ $('#poPng').addEventListener('change',ev=>{const f=ev.target.files[0];if(!f)return;const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{const k=Math.min(1,1100/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);e.photoCut=(()=>{const w=c.toDataURL('image/webp',.86);return w.startsWith('data:image/webp')?w:c.toDataURL('image/png')})();o.cut=true;$('#po-cut').checked=true;persist();$('#poCutMsg').textContent='PNG détouré importé.';URL.revokeObjectURL(u);render()};im.src=u});
  $('#dlImg').addEventListener('click',ev=>{if(window.Android&&url){ev.preventDefault();Android.saveImage(url,'affiche-'+e.id+'.jpg')}});
  render()};
 function shade(hex,k){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=v=>Math.max(0,Math.min(255,Math.round(k<0?v*(1+k):v+(255-v)*k)));return'#'+[f(r),f(g),f(b)].map(v=>v.toString(16).padStart(2,'0')).join('')}
@@ -803,6 +830,9 @@ function ouvrir(){const env=$('#env');if(env.classList.contains('open'))return;e
 $('#envelope').addEventListener('click',ouvrir);
 $('#musBtn').addEventListener('click',()=>{const b=$('#musBtn');if(player||document.getElementById('ytBox')){stopSong();b.classList.remove('hide');b.textContent='♪ Musique'}else{startMusic(inv.e)}});$('#envBtn').addEventListener('click',ouvrir);
 function openInvite(s){try{inv=dec(s)}catch(e){show('accueil');return}
+ if(!inv.g){const k='sammtik-g-'+inv.e.id;let id='';try{id=localStorage.getItem(k)||''}catch(err){}if(!id){id=uid();try{localStorage.setItem(k,id)}catch(err){}}inv.gNew=id}
+ if(inv.e.tp&&!db.events.some(x=>x.id===inv.e.id))sendTrack(inv.e.tp,{t:'vu',g:inv.g?inv.g.id:inv.gNew,n:inv.g?inv.g.n:''});
+ $('#sentOk').classList.add('hide');
  show('invite');const e=inv.e;$('#v-invite').classList.remove('reveal');$('#invCard').innerHTML=cardHTML(e,inv.g&&inv.g.n);tick();requestAnimationFrame(()=>fitNames($('#invCard')));document.fonts&&document.fonts.ready.then(()=>fitNames($('#invCard')));
  const ec=ENVC[e.theme]||ENVC.or;const env=$('#env');env.style.setProperty('--e1',ec[0]);env.style.setProperty('--e2',ec[1]);env.style.setProperty('--e3',ec[2]);
  $('#envTo').innerHTML=inv.g?'<span class="to"></span><br>vous avez reçu une invitation':'Vous avez reçu une invitation';if(inv.g)$('#envTo .to').textContent=inv.g.n;
@@ -814,7 +844,10 @@ function openInvite(s){try{inv=dec(s)}catch(e){show('accueil');return}
  choix('oui')}
 window.choix=c=>{rsvp=c;$('#yOui').classList.toggle('on',c==='oui');$('#yNon').classList.toggle('on',c==='non');$('#ouiFields').classList.toggle('hide',c!=='oui');majWa()};
 ['rName','rPlus','rDiet','rNote'].forEach(i=>$('#'+i).addEventListener('input',majWa));
-function majWa(){if(!inv)return;const e=inv.e;const gid=inv.g?inv.g.id:uid();if(!inv.g)inv.gNew=inv.gNew||gid;const id=inv.g?inv.g.id:inv.gNew;
+$('#sendDirect').addEventListener('click',async()=>{if(!inv)return;const e=inv.e;const name=$('#rName').value.trim()||(inv.g?inv.g.n:'');if(!name){toast('Écrivez votre nom');$('#rName').focus();return}const b=$('#sendDirect');b.disabled=true;b.textContent='Envoi…';
+ const ok=await sendTrack(e.tp,{t:'rsvp',g:inv.g?inv.g.id:inv.gNew,n:name,s:rsvp,p:rsvp==='oui'?+$('#rPlus').value:0,d:$('#rDiet').value.trim(),m:$('#rNote').value.trim()});b.disabled=false;b.textContent='Envoyer ma réponse';
+ if(ok){$('#sentOk').classList.remove('hide')}else toast(e.tp?'Pas de connexion : utilisez le bouton WhatsApp':'Utilisez le bouton WhatsApp pour répondre')});
+function majWa(){if(!inv)return;const e=inv.e;const id=inv.g?inv.g.id:inv.gNew;
  const name=$('#rName').value.trim()||(inv.g?inv.g.n:'');const plus=rsvp==='oui'?$('#rPlus').value:'0';const diet=$('#rDiet').value.trim()||'Aucun';const note=$('#rNote').value.trim().replace(/\|/g,'/');
  const t=(rsvp==='oui'?`Bonjour, ici ${name||'un invité'}. Je confirme ma présence à « ${e.title} »${+plus?' avec '+plus+' accompagnant(s)':''}.`:`Bonjour, ici ${name||'un invité'}. Je ne pourrai malheureusement pas être présent(e) à « ${e.title} ».`)+(note?'\n'+note:'')+`\n\n#SAMMTIK|${e.id}|${id}|${rsvp}|${plus}|${diet.replace(/\|/g,'/')}|${name.replace(/\|/g,'/')}|${note}`;
  $('#sendWa').href='https://wa.me/'+waNum(e.phone)+'?text='+encodeURIComponent(t);
@@ -837,6 +870,7 @@ addEventListener('appinstalled',()=>{const c=$('#installCard');if(c)c.classList.
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 
 route();
+if(!/^#i=/.test(location.hash)){db.events.forEach(topicOf);save();syncAll()}
 }
 </script>
 </body>
