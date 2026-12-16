@@ -493,7 +493,9 @@ async function shortLink(e,g){const holder=g||e;const full=invLink(e,g),light=in
    if(!d){lastErr='pas de réponse du service (connexion ?)';break}lastErr=d.errormessage||('code '+d.errorcode);if(d.errorcode===3)break;if(d.errorcode===1)break}}
  toast('Lien court indisponible ('+lastErr+'). Lien long utilisé.');return light}
 function openExt(url,pre){if(window.Android){location.href=url;return}if(pre&&!pre.closed){pre.location=url}else{const w=window.open(url,'_blank');if(!w)location.href=url}}
-async function envoyer(kind,e,g){const pre=(kind==='wa'&&!window.Android&&!/Mobi|Android/i.test(navigator.userAgent))?window.open('about:blank','_blank'):null;
+function cachedShort(e,g){const h=g||e;return h.short&&(h.shortFor===invLink(e,g)||h.shortFor===invLink(e,g,true))?h.short:''}
+async function envoyer(kind,e,g){if(kind==='copy'){const c=cachedShort(e,g);if(c&&copyNow(c)){toast('Lien copié : '+c);if(g){g.sent=Date.now();save();setTimeout(renderGuests,300)}else if($('#evLink'))$('#evLink').value=c;return}}
+ const pre=(kind==='wa'&&!window.Android&&!/Mobi|Android/i.test(navigator.userAgent))?window.open('about:blank','_blank'):null;
  toast('Préparation du lien…');const link=await shortLink(e,g);const t=shareText(e,g,link);
  if(g){g.sent=Date.now();save()}
  if(kind==='wa')openExt('https://wa.me/'+(g&&g.phone?waNum(g.phone):'')+'?text='+encodeURIComponent(t),pre);
@@ -534,7 +536,10 @@ addEventListener('hashchange',route);
 /* ---------- modal ---------- */
 function modal(html,btns=[['Fermer',null]]){$('#mBody').innerHTML=html;$('#mBtns').innerHTML='';btns.forEach(([l,fn,cls])=>{const b=document.createElement('button');b.textContent=l;if(cls)b.className=cls;b.onclick=()=>{if(!fn||fn()!==false)$('#modal').classList.add('hide')};$('#mBtns').appendChild(b)});$('#modal').classList.remove('hide')}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')$('#modal').classList.add('hide')});
-async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'Copié !')}catch(e){modal('<p>Copiez ce texte :</p><textarea rows="6" readonly>'+esc(t)+'</textarea>')}}
+function copyNow(t){try{if(window.Android&&Android.copy){Android.copy(String(t));return true}}catch(e){}
+ const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;width:1px;height:1px;opacity:0';document.body.appendChild(ta);ta.focus();ta.select();try{ta.setSelectionRange(0,String(t).length)}catch(e){}let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();return ok}
+async function copy(t,msg){if(copyNow(t)){toast(msg||'Copié !');return}try{await navigator.clipboard.writeText(t);toast(msg||'Copié !');return}catch(e){}
+ modal('<p>Appuyez sur « Copier » (ou sélectionnez le texte) :</p><textarea id="cpTxt" rows="5" readonly style="width:100%">'+esc(t)+'</textarea>',[['Copier',()=>{if(copyNow(t)){toast(msg||'Copié !');return true}const x=$('#cpTxt');if(x){x.focus();x.select()}if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>{toast(msg||'Copié !');$('#modal').classList.add('hide')}).catch(()=>{});return false}],['Fermer',null,'btn2']]);setTimeout(()=>{const x=$('#cpTxt');if(x){x.focus();x.select()}},50)}
 function toast(t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0c1572;color:#fff;padding:12px 18px;border-radius:12px;z-index:60;font-weight:600';document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
 
 /* ---------- create form ---------- */
