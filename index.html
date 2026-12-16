@@ -613,7 +613,8 @@ window.importerSauv=()=>modal('<label style="margin-top:0">Collez votre sauvegar
 /* ---------- event detail ---------- */
 let tab='invites';
 function renderEv(){if(!renderEv.busy){renderEv.busy=1;syncEvent(curEv).then(n=>{renderEv.busy=0;if(n){save();toast(n+' nouvelle(s) réponse(s)');renderEv()}})}
- const e=curEv;$('#evLink').value=e.short&&e.shortFor===invLink(e,null)?e.short:'Création du lien court…';if(!(e.short&&e.shortFor===invLink(e,null)))shortLink(e,null).then(l=>{if(curEv===e)$('#evLink').value=l});$('#eTitle').textContent=e.title;$('#eMeta').textContent=[fmtDate(e.date,e.time),[e.place,e.city].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
+ const e=curEv;const mk=()=>{$('#evLink').value=e.short&&e.shortFor===invLink(e,null)?e.short:'Création du lien court…';if(!(e.short&&e.shortFor===invLink(e,null)))shortLink(e,null).then(l=>{if(curEv===e)$('#evLink').value=l})};
+ if(e.photoLink===undefined&&(e.photoCoupleS||e.photoCut||e.photo)){e.photoLink='';linkPhoto(e.photoCoupleS||e.photoCut||e.photo).then(u=>{e.photoLink=u;save();if(curEv===e)mk()})}else mk();$('#eTitle').textContent=e.title;$('#eMeta').textContent=[fmtDate(e.date,e.time),[e.place,e.city].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
  const c=counts(e);
  $('#stats').innerHTML=[['Invités',c.tot],['Confirmés',c.oui],['Absents',c.non],['En attente',c.att],['Places à prévoir',c.places],['Ont ouvert',e.guests.filter(x=>x.seen).length]].map(([l,v])=>`<div class="card"><b>${v}</b><span class="small">${l}</span></div>`).join('');
  document.querySelectorAll('#subtabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
