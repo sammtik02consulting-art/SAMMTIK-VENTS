@@ -1,0 +1,49 @@
+name: Construire les applications
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - run: gradle -p android assembleDebug --no-daemon
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk SAMMTIK-EVENTS.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: SAMMTIK-EVENTS.apk }
+  windows:
+    runs-on: windows-latest
+    defaults: { run: { working-directory: desktop } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: npm install
+      - run: npx electron-builder --win nsis --publish never
+      - uses: actions/upload-artifact@v4
+        with: { name: exe, path: desktop/dist/SAMMTIK-EVENTS-Setup.exe }
+  publier:
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: out, merge-multiple: true }
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.0' }}
+          name: SAMMTIK EVENTS ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.0' }}
+          body: |
+            Applications SAMMTIK EVENTS — L'art de célébrer autrement…
+            - Android : SAMMTIK-EVENTS.apk
+            - Windows : SAMMTIK-EVENTS-Setup.exe
+          files: |
+            out/SAMMTIK-EVENTS.apk
+            out/SAMMTIK-EVENTS-Setup.exe
+          make_latest: true

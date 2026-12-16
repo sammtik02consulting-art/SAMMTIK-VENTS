@@ -1,0 +1,18 @@
+{
+  "name": "sammtik-events",
+  "version": "1.0.0",
+  "description": "SAMMTIK EVENTS - L'art de célébrer autrement",
+  "main": "main.js",
+  "author": "SAMMTIK CONSULTING SARL",
+  "license": "UNLICENSED",
+  "scripts": { "start": "electron .", "dist": "electron-builder --win nsis --publish never" },
+  "devDependencies": { "electron": "^31.0.0", "electron-builder": "^24.13.3" },
+  "build": {
+    "appId": "com.sammtik.events",
+    "productName": "SAMMTIK EVENTS",
+    "directories": { "buildResources": "build", "output": "dist" },
+    "files": ["main.js", "build/icon.png"],
+    "win": { "target": "nsis", "icon": "build/icon.png", "artifactName": "SAMMTIK-EVENTS-Setup.exe" },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "shortcutName": "SAMMTIK EVENTS" }
+  }
+}

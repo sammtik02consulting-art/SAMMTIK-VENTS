@@ -99,6 +99,7 @@ nav.tabs a.on{background:rgba(255,255,255,.12);color:#fff}
    <div class="card"><span>4</span><h3>Suivez et accueillez</h3><p class="small">Réponses, accompagnants, plan de table et billets QR contrôlés à l'entrée.</p></div>
   </div>
   <div class="card" id="installCard" style="margin-bottom:20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap"><img src="icon-192.png" alt="" width="64" height="64" style="border-radius:14px"><div style="flex:1;min-width:220px"><h3 style="font-size:18px">Installez SAMMTIK ÉVENTS</h3><p class="small" id="installTxt" style="margin:0">Sur Android : menu ⋮ de Chrome › « Ajouter à l'écran d'accueil » ou « Installer l'application ». Sur ordinateur : icône d'installation à droite de la barre d'adresse de Chrome ou Edge.</p></div><button id="installBtn2" class="hide">Installer maintenant</button></div>
+  <div class="card" id="dlCard" style="margin-bottom:20px"><h3 style="font-size:18px">Télécharger l'application</h3><p class="small" style="margin-top:0">Fichiers d'installation gratuits, à garder ou à partager.</p><div class="row"><a class="btn" href="https://github.com/sammtik02consulting-art/SAMMTIK-VENTS/releases/latest/download/SAMMTIK-EVENTS.apk">Android (APK)</a><a class="btn btn2" href="https://github.com/sammtik02consulting-art/SAMMTIK-VENTS/releases/latest/download/SAMMTIK-EVENTS-Setup.exe">Windows (.exe)</a></div><p class="small" style="margin-bottom:0">Android : autorisez « Installer des applis inconnues » si le téléphone le demande. Windows : si un avertissement s'affiche, cliquez « Informations complémentaires » puis « Exécuter quand même ».</p></div>
   <div class="feats">
    <div class="card"><h3>Invités illimités</h3><p class="small">Aucune limite de nombre, aucun paiement, aucun abonnement.</p></div>
    <div class="card"><h3>Réponses (RSVP)</h3><p class="small">Présence, nombre d'accompagnants et régime alimentaire de chaque invité.</p></div>
@@ -481,7 +482,8 @@ window.imageInvitation=()=>{const e=curEv;const W=1080,H=1350;const c=document.c
  if(e.dress){y+=20;wrap('Tenue : '+e.dress,'italic 36px "Playfair Display", serif',48)}
  x.font='28px Manrope, sans-serif';x.globalAlpha=.7;x.fillText('Réponse souhaitée'+(e.phone?' au '+e.phone:'')+' · SAMMTIK ÉVENTS',W/2,H-110);
  const url=c.toDataURL('image/png');
- modal(`<h3 style="font-size:18px">Image de l'invitation</h3><img src="${url}" alt="Invitation" style="width:100%;border-radius:12px"><p class="small">Sur téléphone : appui long sur l'image puis « Enregistrer », et partagez-la en statut ou en message WhatsApp.</p><a class="btn" download="invitation-${esc(e.id)}.png" href="${url}">Télécharger</a> <a class="btn wa" href="${esc(waShare(e,null))}" target="_blank" rel="noopener">Partager le lien général</a>`)};
+ const nm='invitation-'+e.id+'.png';
+ modal(`<h3 style="font-size:18px">Image de l'invitation</h3><img src="${url}" alt="Invitation" style="width:100%;border-radius:12px"><p class="small">Sur téléphone : appui long sur l'image puis « Enregistrer », et partagez-la en statut ou en message WhatsApp.</p><a class="btn" id="dlImg" download="invitation-${esc(e.id)}.png" href="${url}">Télécharger</a> <a class="btn wa" href="${esc(waShare(e,null))}" target="_blank" rel="noopener">Partager le lien général</a>`);const dl=$('#dlImg');if(window.Android&&dl)dl.addEventListener('click',ev=>{ev.preventDefault();Android.saveImage(url,nm)})};
 
 /* ---------- check-in ---------- */
 function renderCk(){const s=$('#ckEvent');s.innerHTML=db.events.map(e=>`<option value="${esc(e.id)}">${esc(e.title)}</option>`).join('')||'<option value="">Aucun événement</option>';if(curEv)s.value=curEv.id;ckCount()}
@@ -524,7 +526,9 @@ setInterval(tick,30000);
 /* ---------- installation (PWA) ---------- */
 let deferred=null;
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-if(standalone){const c=$('#installCard');if(c)c.classList.add('hide')}
+const inApp=/SammtikApp/.test(navigator.userAgent);
+if(standalone||inApp){const c=$('#installCard');if(c)c.classList.add('hide')}
+if(inApp){const d=$('#dlCard');if(d)d.classList.add('hide')}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;['#installBtn','#installBtn2'].forEach(s=>$(s).classList.remove('hide'))});
 const doInstall=async()=>{if(!deferred){modal('<p>Sur Android : ouvrez le menu ⋮ de Chrome puis « Installer l\'application » ou « Ajouter à l\'écran d\'accueil ».</p><p>Sur ordinateur : cliquez sur l\'icône d\'installation à droite de la barre d\'adresse (Chrome ou Edge).</p>');return}deferred.prompt();const r=await deferred.userChoice;deferred=null;['#installBtn','#installBtn2'].forEach(s=>$(s).classList.add('hide'));if(r.outcome==='accepted')toast('Application installée !')};
 $('#installBtn').addEventListener('click',doInstall);$('#installBtn2').addEventListener('click',doInstall);
