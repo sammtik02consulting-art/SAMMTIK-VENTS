@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SAMMTIK ÉVENTS</title>
 <meta name="claude:search" content="Application gratuite pour créer des invitations d'événements (mariage, dot, collation des grades, anniversaire, baptême), les partager par WhatsApp, suivre les réponses des invités, faire un plan de table et contrôler les billets QR à l'entrée. Interface indigo et or, en français. Semblable à un gestionnaire d'invitations et de RSVP.">
+<meta name="theme-color" content="#1b1446">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
 <style>
@@ -45,6 +50,7 @@ nav.tabs a.on{background:rgba(255,255,255,.12);color:#fff}
    <a href="#evenements" data-v="evenements">Mes événements</a>
    <a href="#controle" data-v="controle">Contrôle entrée</a>
   </nav>
+  <button id="installBtn" class="hide" style="min-height:40px">Installer l'application</button>
  </div>
 </header>
 
@@ -92,6 +98,7 @@ nav.tabs a.on{background:rgba(255,255,255,.12);color:#fff}
    <div class="card"><span>3</span><h3>Partagez sur WhatsApp</h3><p class="small">Un lien personnel par invité, ou l'image de l'invitation à envoyer.</p></div>
    <div class="card"><span>4</span><h3>Suivez et accueillez</h3><p class="small">Réponses, accompagnants, plan de table et billets QR contrôlés à l'entrée.</p></div>
   </div>
+  <div class="card" id="installCard" style="margin-bottom:20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap"><img src="icon-192.png" alt="" width="64" height="64" style="border-radius:14px"><div style="flex:1;min-width:220px"><h3 style="font-size:18px">Installez SAMMTIK ÉVENTS</h3><p class="small" id="installTxt" style="margin:0">Sur Android : menu ⋮ de Chrome › « Ajouter à l'écran d'accueil » ou « Installer l'application ». Sur ordinateur : icône d'installation à droite de la barre d'adresse de Chrome ou Edge.</p></div><button id="installBtn2" class="hide">Installer maintenant</button></div>
   <div class="feats">
    <div class="card"><h3>Invités illimités</h3><p class="small">Aucune limite de nombre, aucun paiement, aucun abonnement.</p></div>
    <div class="card"><h3>Réponses (RSVP)</h3><p class="small">Présence, nombre d'accompagnants et régime alimentaire de chaque invité.</p></div>
@@ -513,6 +520,16 @@ function majWa(){if(!inv)return;const e=inv.e;const gid=inv.g?inv.g.id:uid();if(
 /* ---------- countdown ---------- */
 function tick(){document.querySelectorAll('.count').forEach(el=>{const d=el.dataset.d;if(!d){el.innerHTML='';return}const[y,m,j]=d.split('-').map(Number);const[h,mi]=(el.dataset.t||'00:00').split(':').map(Number);const ms=new Date(y,m-1,j,h||0,mi||0)-new Date();if(ms<=0){el.innerHTML='<div><b>Jour J</b></div>';return}const D=Math.floor(ms/864e5),H=Math.floor(ms/36e5)%24,M=Math.floor(ms/6e4)%60;el.innerHTML=`<div><b>${D}</b>jours</div><div><b>${H}</b>heures</div><div><b>${M}</b>min</div>`})}
 setInterval(tick,30000);
+
+/* ---------- installation (PWA) ---------- */
+let deferred=null;
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(standalone){const c=$('#installCard');if(c)c.classList.add('hide')}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;['#installBtn','#installBtn2'].forEach(s=>$(s).classList.remove('hide'))});
+const doInstall=async()=>{if(!deferred){modal('<p>Sur Android : ouvrez le menu ⋮ de Chrome puis « Installer l\'application » ou « Ajouter à l\'écran d\'accueil ».</p><p>Sur ordinateur : cliquez sur l\'icône d\'installation à droite de la barre d\'adresse (Chrome ou Edge).</p>');return}deferred.prompt();const r=await deferred.userChoice;deferred=null;['#installBtn','#installBtn2'].forEach(s=>$(s).classList.add('hide'));if(r.outcome==='accepted')toast('Application installée !')};
+$('#installBtn').addEventListener('click',doInstall);$('#installBtn2').addEventListener('click',doInstall);
+addEventListener('appinstalled',()=>{const c=$('#installCard');if(c)c.classList.add('hide')});
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 
 route();
 }
