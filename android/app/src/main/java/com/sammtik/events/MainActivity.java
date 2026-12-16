@@ -44,7 +44,7 @@ public class MainActivity extends Activity {
         s.setCacheMode(WebSettings.LOAD_NO_CACHE);
         s.setLoadWithOverviewMode(true);
         s.setUseWideViewPort(true);
-        s.setUserAgentString(s.getUserAgentString() + " SammtikApp/1.1");
+        s.setUserAgentString(s.getUserAgentString() + " SammtikApp/1.2");
         web.addJavascriptInterface(new Bridge(), "Android");
 
         web.setWebViewClient(new WebViewClient() {
@@ -121,6 +121,27 @@ public class MainActivity extends Activity {
     private void toast(final String t) { runOnUiThread(() -> Toast.makeText(this, t, Toast.LENGTH_LONG).show()); }
 
     public class Bridge {
+        @JavascriptInterface
+        public String httpGet(String url) {
+            if (url == null || !url.startsWith("https://is.gd/")) return "";
+            java.net.HttpURLConnection c = null;
+            try {
+                c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+                c.setConnectTimeout(8000);
+                c.setReadTimeout(8000);
+                java.io.InputStream in = c.getResponseCode() < 400 ? c.getInputStream() : c.getErrorStream();
+                java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+                byte[] buf = new byte[4096];
+                int n;
+                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                return out.toString("UTF-8");
+            } catch (Exception e) {
+                return "";
+            } finally {
+                if (c != null) c.disconnect();
+            }
+        }
+
         @JavascriptInterface
         public void share(String text) {
             runOnUiThread(() -> {

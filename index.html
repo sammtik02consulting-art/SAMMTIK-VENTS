@@ -392,7 +392,7 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 </style>
 <div id="modal" class="hide" role="dialog" aria-modal="true"><div class="card"><div id="mBody"></div><div class="row" style="margin-top:16px;justify-content:flex-end" id="mBtns"></div></div></div>
 
-<footer style="text-align:center;padding:24px;color:var(--mute);font-size:13px" id="foot">SAMMTIK ÉVENTS · L'art de célébrer autrement… · une solution SAMMTIK CONSULTING SARL · gratuit pour tous · version 2.3 (liens courts)</footer>
+<footer style="text-align:center;padding:24px;color:var(--mute);font-size:13px" id="foot">SAMMTIK ÉVENTS · L'art de célébrer autrement… · une solution SAMMTIK CONSULTING SARL · gratuit pour tous · version 2.4 (liens courts)</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -479,7 +479,11 @@ async function makeCouple(o){if(o.photoCut&&o.photoCut2){o.photoCouple=await cou
 
 /* ---------- liens courts personnalisés (is.gd) ---------- */
 const slugify=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/&/g,' et ').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_+|_+$/g,'').split('_').map(w=>w?w[0].toUpperCase()+w.slice(1).toLowerCase():'').join('_');
-function isgd(long,kw){return new Promise(res=>{const cb='isgd'+Date.now()+Math.floor(Math.random()*1e5);const sc=document.createElement('script');let done=false;const fin=d=>{if(done)return;done=true;clearTimeout(t);try{delete window[cb]}catch(err){}sc.remove();res(d)};const t=setTimeout(()=>fin(null),12000);window[cb]=d=>fin(d);sc.onerror=()=>fin(null);sc.src='https://is.gd/create.php?format=json&callback='+cb+'&url='+encodeURIComponent(long)+(kw?'&shorturl='+encodeURIComponent(kw):'');document.head.appendChild(sc)})}
+async function isgd(long,kw){let d=await isgdJsonp(long,kw);if(d)return d;
+ const q='https://is.gd/create.php?format=json&url='+encodeURIComponent(long)+(kw?'&shorturl='+encodeURIComponent(kw):'');
+ if(window.Android&&Android.httpGet){try{const t=Android.httpGet(q);if(t)return JSON.parse(t)}catch(err){}}
+ try{const r=await fetch(q);if(r.ok)return await r.json()}catch(err){}return null}
+function isgdJsonp(long,kw){return new Promise(res=>{const cb='isgd'+Date.now()+Math.floor(Math.random()*1e5);const sc=document.createElement('script');let done=false;const fin=d=>{if(done)return;done=true;clearTimeout(t);try{delete window[cb]}catch(err){}sc.remove();res(d)};const t=setTimeout(()=>fin(null),8000);window[cb]=d=>fin(d);sc.onerror=()=>fin(null);sc.src='https://is.gd/create.php?format=json&callback='+cb+'&url='+encodeURIComponent(long)+(kw?'&shorturl='+encodeURIComponent(kw):'');document.head.appendChild(sc)})}
 async function shortLink(e,g){const holder=g||e;const full=invLink(e,g),light=invLink(e,g,true);
  if(holder.short&&(holder.shortFor===full||holder.shortFor===light))return holder.short;
  const names=slugify(e.title.replace(/\s+(et|&)\s+/i,' et ')).split('_');let base=(g?names.filter(w=>w!=='Et').slice(0,2).join('_'):names.join('_'))||'Invitation';
