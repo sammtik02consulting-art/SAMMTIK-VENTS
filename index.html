@@ -508,7 +508,10 @@ window.envoyer=envoyer;
 /* ---------- suivi automatique des invités (ntfy.sh, sans compte) ---------- */
 const NTFY='https://ntfy.sh/';
 const topicOf=e=>{if(!e.topic){e.topic='se'+uid(14).toLowerCase()}return e.topic};
-function sendTrack(topic,obj){if(!topic||!/^[a-z0-9]{6,40}$/.test(topic))return Promise.resolve(false);return fetch(NTFY+topic,{method:'POST',body:JSON.stringify(obj)}).then(r=>r.ok).catch(()=>false)}
+function sendTrack(topic,obj){if(!topic||!/^[a-z0-9]{6,40}$/.test(topic))return Promise.resolve(false);const body=JSON.stringify(obj);
+ const sig=ms=>{if(typeof AbortController==='undefined')return undefined;const c=new AbortController();setTimeout(()=>{try{c.abort()}catch(e){}},ms);return c.signal};
+ const tryNo=()=>fetch(NTFY+topic,{method:'POST',body,mode:'no-cors',signal:sig(15000)}).then(()=>true).catch(()=>fetch(NTFY+topic+'/publish?message='+encodeURIComponent(body),{mode:'no-cors',signal:sig(15000)}).then(()=>true).catch(()=>false));
+ return fetch(NTFY+topic,{method:'POST',body,signal:sig(15000)}).then(r=>r.ok?true:(r.status>=500?tryNo():false)).catch(tryNo)}
 let syncing=false;
 async function syncEvent(e){if(!e.topic)return 0;let txt='';try{const r=await fetch(NTFY+e.topic+'/json?poll=1&since='+(e.since||'all'));if(!r.ok)return 0;txt=await r.text()}catch(err){return 0}
  let n=0;txt.split('\n').filter(Boolean).forEach(line=>{let m;try{m=JSON.parse(line)}catch(err){return}if(m.event!=='message')return;e.since=m.id;let o;try{o=JSON.parse(m.message)}catch(err){return}
@@ -922,9 +925,13 @@ function openInvite(s){try{inv=dec(s)}catch(e){show('accueil');return}
  choix('oui')}
 window.choix=c=>{rsvp=c;$('#yOui').classList.toggle('on',c==='oui');$('#yNon').classList.toggle('on',c==='non');$('#ouiFields').classList.toggle('hide',c!=='oui');majWa()};
 ['rName','rPlus','rDiet','rNote'].forEach(i=>$('#'+i).addEventListener('input',majWa));
-$('#sendDirect').addEventListener('click',async()=>{if(!inv)return;const e=inv.e;const name=$('#rName').value.trim()||(inv.g?inv.g.n:'');if(!name){toast('Écrivez votre nom');$('#rName').focus();return}const b=$('#sendDirect');b.disabled=true;b.textContent='Envoi…';
- const ok=await sendTrack(e.tp,{t:'rsvp',g:inv.g?inv.g.id:inv.gNew,n:name,s:rsvp,p:rsvp==='oui'?+$('#rPlus').value:0,d:$('#rDiet').value.trim(),m:$('#rNote').value.trim()});b.disabled=false;b.textContent='Envoyer ma réponse';
- if(ok){$('#sentOk').classList.remove('hide')}else toast(e.tp?'Pas de connexion : utilisez le bouton WhatsApp':'Utilisez le bouton WhatsApp pour répondre')});
+$('#sendDirect').addEventListener('click',async()=>{if(!inv)return;const e=inv.e;const name=$('#rName').value.trim()||(inv.g?inv.g.n:'');if(!name){toast('Écrivez d\'abord votre nom');$('#rName').focus();$('#rName').scrollIntoView({block:'center'});return}
+ const b=$('#sendDirect');if(b.disabled)return;b.disabled=true;b.textContent='Envoi…';let ok=false;
+ try{majWa();ok=await sendTrack(e.tp,{t:'rsvp',g:inv.g?inv.g.id:inv.gNew,n:name,s:rsvp,p:rsvp==='oui'?+$('#rPlus').value||0:0,d:$('#rDiet').value.trim(),m:$('#rNote').value.trim()})}catch(err){ok=false}
+ finally{b.disabled=false;b.textContent='Envoyer ma réponse'}
+ if(ok){$('#sentOk').classList.remove('hide');$('#sentOk').scrollIntoView({block:'center'});return}
+ if(e.phone){toast('Envoi par WhatsApp…');const u=$('#sendWa').href;setTimeout(()=>{if(window.Android)location.href=u;else{const w=window.open(u,'_blank');if(!w)location.href=u}},400)}
+ else modal('<p>Votre réponse n\'a pas pu partir (pas de connexion internet). Vérifiez votre connexion puis appuyez de nouveau sur « Envoyer ma réponse ».</p>')});
 function majWa(){if(!inv)return;const e=inv.e;const id=inv.g?inv.g.id:inv.gNew;
  const name=$('#rName').value.trim()||(inv.g?inv.g.n:'');const plus=rsvp==='oui'?$('#rPlus').value:'0';const diet=$('#rDiet').value.trim()||'Aucun';const note=$('#rNote').value.trim().replace(/\|/g,'/');
  const t=(rsvp==='oui'?`Bonjour, ici ${name||'un invité'}. Je confirme ma présence à « ${e.title} »${+plus?' avec '+plus+' accompagnant(s)':''}.`:`Bonjour, ici ${name||'un invité'}. Je ne pourrai malheureusement pas être présent(e) à « ${e.title} ».`)+(note?'\n'+note:'')+`\n\n#SAMMTIK|${e.id}|${id}|${rsvp}|${plus}|${diet.replace(/\|/g,'/')}|${name.replace(/\|/g,'/')}|${note}`;
