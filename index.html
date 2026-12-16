@@ -195,9 +195,12 @@ nav.tabs a.on{background:rgba(255,255,255,.12);color:#fff}
   </div>
   <label for="f-msg">Message aux invités</label>
   <textarea id="f-msg" rows="3"></textarea>
-  <label for="f-photo">Photo du couple ou de la personne à l'honneur</label>
+  <label for="f-photo">Photo 1 du couple (ou de la personne à l'honneur)</label>
   <div class="row"><img id="phThumb" class="hide" alt="" style="width:64px;height:80px;object-fit:cover;border-radius:32px 32px 8px 8px"><input id="f-photo" type="file" accept="image/*" style="flex:1"><button type="button" class="btn2 hide" id="phDel">Retirer</button></div>
   <p class="small" style="margin:4px 0 0" id="phMsg">L'application améliore la photo et enlève l'arrière-plan automatiquement.</p>
+  <label for="f-photo2">Photo 2 du couple (facultative)</label>
+  <div class="row"><img id="phThumb2" class="hide" alt="" style="width:64px;height:80px;object-fit:cover;border-radius:32px 32px 8px 8px"><input id="f-photo2" type="file" accept="image/*" style="flex:1"><button type="button" class="btn2 hide" id="phDel2">Retirer</button></div>
+  <p class="small" style="margin:4px 0 0" id="phMsg2">Une deuxième photo apparaîtra à côté de la première sur l'invitation et l'affiche.</p>
   <label for="f-music">Musique à l'ouverture de l'invitation</label>
   <div class="row"><select id="f-music" style="flex:1;min-width:200px"><option value="aucune">Aucune musique</option><option value="canon">Canon de Pachelbel</option><option value="bride">Chœur nuptial (Wagner)</option><option value="grace">Amazing Grace (cantique)</option><option value="bach">Jésus que ma joie demeure (Bach)</option><option value="joie">Ode à la joie (Beethoven)</option><option value="boite">Boîte à musique (douce)</option><optgroup label="Chansons d'amour et de mariage (YouTube)"><option value="yt:0">Fally Ipupa – Nous 2</option><option value="yt:1">Fally Ipupa – Garde du cœur (feat. Charlotte Dipanda)</option><option value="yt:2">Fally Ipupa – Sans Limite</option><option value="yt:3">Fally Ipupa – Délirium</option><option value="yt:4">Fally Ipupa – Je t&#39;aime</option><option value="yt:5">Fally Ipupa – Éternité</option><option value="yt:6">Fally Ipupa – Alliance</option><option value="yt:7">Fally Ipupa – Deux êtres</option><option value="yt:8">Fally Ipupa – Amore</option><option value="yt:9">Fally Ipupa – Na Ye Te</option><option value="yt:10">Moïse Mbiye – Ye Oyo (Yoyo)</option><option value="yt:11">Moïse Mbiye – Je t&#39;aime</option><option value="yt:12">Moïse Mbiye – O Mérité</option><option value="yt:13">Shan&#39;L feat. Fally Ipupa – Où est le mariage</option></optgroup><optgroup label="Autre"><option value="yt">Autre chanson (lien YouTube)</option></optgroup></select><button type="button" class="btn2" id="musTest">▶ Écouter</button></div>
   <div id="ytBlock" class="hide" style="margin-top:8px"><div class="row"><a id="ytFind" class="btn2 btn" target="_blank" rel="noopener">🔎 Trouver la chanson sur YouTube</a></div><p class="small" style="margin:6px 0">Le lien de la vidéo officielle est déjà rempli pour les chansons de la liste. Pour une autre chanson : ouvrez la vidéo sur YouTube, « Partager » puis « Copier le lien », et collez-le ici :</p><input id="f-yt" placeholder="https://youtu.be/…"></div>
@@ -219,6 +222,8 @@ nav.tabs a.on{background:rgba(255,255,255,.12);color:#fff}
 .inv p.msg{font-family:'Cormorant Garamond',serif;font-size:19px}
 .inv .ph{width:190px;height:236px;margin:8px auto 10px;border-radius:95px 95px 16px 16px;overflow:hidden;border:3px solid currentColor;box-shadow:0 0 0 6px rgba(127,127,127,.18)}
 .inv .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.inv .phs{display:flex;justify-content:center;gap:10px;margin:8px 0 10px}.inv .phs .ph{width:min(150px,40vw);height:min(190px,50vw);margin:0}.inv .phs .ph:first-child{transform:rotate(-3deg)}.inv .phs .ph:last-child{transform:rotate(3deg)}
+.reveal .inv .phs{animation:zoomIn 1.1s cubic-bezier(.2,.7,.2,1) both}
 .inv .k,.inv .where,.inv .when{font-family:'Cormorant Garamond',serif}.inv .when{font-size:21px;letter-spacing:.02em}.inv .where{font-size:18px}
 .inv .when{font-weight:700;font-size:18px;margin-top:16px}
 .inv .where{font-size:16px;opacity:.9}
@@ -420,7 +425,7 @@ function cardHTML(e,guest){
  return `<div class="inv t-${esc(e.theme||'or')}">
   ${guest?`<div class="k">Cher(e) ${esc(guest)},</div>`:''}
   <div class="k">${esc(k)}</div>
-  ${okPhoto(e.photo)?`<div class="ph"><img src="${e.photo}" alt=""></div>`:''}
+  ${okPhoto(e.photo)&&okPhoto(e.photo2)?`<div class="phs"><div class="ph"><img src="${e.photo}" alt=""></div><div class="ph"><img src="${e.photo2}" alt=""></div></div>`:okPhoto(e.photo)?`<div class="ph"><img src="${e.photo}" alt=""></div>`:okPhoto(e.photo2)?`<div class="ph"><img src="${e.photo2}" alt=""></div>`:''}
   <h2>${namesHTML(e.title)}</h2>
   ${e.hosts?`<div class="where">${esc(e.hosts)}</div>`:''}
   <svg class="orn" viewBox="0 0 170 18" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 9h58M110 9h58"/><path d="M85 2l7 7-7 7-7-7z" fill="currentColor"/><circle cx="68" cy="9" r="2.2" fill="currentColor"/><circle cx="102" cy="9" r="2.2" fill="currentColor"/></svg>
@@ -508,22 +513,23 @@ $('#musTest').addEventListener('click',()=>{if(player||document.getElementById('
 $('#types').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const old=MSG[cur.type];cur.type=b.dataset.k;if(!$('#f-msg').value||$('#f-msg').value===old)$('#f-msg').value=MSG[cur.type];renderForm()});
 $('#themes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur.theme=b.dataset.k;renderForm()});
 F.forEach(f=>$('#f-'+f).addEventListener('input',preview));
-function readForm(){const o={type:cur.type,theme:cur.theme,photo:cur.photo||'',photoBig:cur.photoBig||'',photoCut:cur.photoCut||'',music:$('#f-music').value.startsWith('yt')?'yt':$('#f-music').value,songKey:$('#f-music').value,yt:ytId($('#f-yt').value)};F.forEach(f=>o[f]=$('#f-'+f).value.trim());return o}
-function showThumb(){const t=$('#phThumb');t.style.background=cur.photoCut?'repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/14px 14px':'';t.style.objectFit=cur.photoCut?'contain':'cover';if(cur.photo){t.src=cur.photoCut||cur.photo;t.classList.remove('hide');$('#phDel').classList.remove('hide')}else{t.classList.add('hide');$('#phDel').classList.add('hide')}}
+function readForm(){const o={type:cur.type,theme:cur.theme,photo:cur.photo||'',photoBig:cur.photoBig||'',photoCut:cur.photoCut||'',photo2:cur.photo2||'',photoBig2:cur.photoBig2||'',photoCut2:cur.photoCut2||'',music:$('#f-music').value.startsWith('yt')?'yt':$('#f-music').value,songKey:$('#f-music').value,yt:ytId($('#f-yt').value)};F.forEach(f=>o[f]=$('#f-'+f).value.trim());return o}
+function showThumb(){['',2].forEach(k=>{const t=$('#phThumb'+k);const ph=cur['photo'+k],cu=cur['photoCut'+k];t.style.background=cu?'repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/14px 14px':'';t.style.objectFit=cu?'contain':'cover';if(ph){t.src=cu||ph;t.classList.remove('hide');$('#phDel'+k).classList.remove('hide')}else{t.classList.add('hide');$('#phDel'+k).classList.add('hide')}})}
 function shrink(img,maxW,maxH,q,crop){const c=document.createElement('canvas');let sw=img.naturalWidth,sh=img.naturalHeight,sx=0,sy=0;if(crop){const ar=maxW/maxH;if(sw/sh>ar){const nw=sh*ar;sx=(sw-nw)/2;sw=nw}else{const nh=sw/ar;sy=(sh-nh)*.35;sh=nh}c.width=maxW;c.height=maxH}else{const k=Math.min(1,maxW/sw,maxH/sh);c.width=Math.round(sw*k);c.height=Math.round(sh*k)}c.getContext('2d').drawImage(img,sx,sy,sw,sh,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)}
 function enhance(img){const k=Math.min(1,1100/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);const x=c.getContext('2d');x.filter='contrast(1.06) saturate(1.12)';x.drawImage(img,0,0,c.width,c.height);x.filter='none';
  const d=x.getImageData(0,0,c.width,c.height),p=d.data;const lo=[255,255,255],hi=[0,0,0];const H=[[],[],[]].map(()=>new Uint32Array(256));for(let i=0;i<p.length;i+=16)for(let ch=0;ch<3;ch++)H[ch][p[i+ch]]++;const n=p.length/16;
  for(let ch=0;ch<3;ch++){let a=0;for(let v=0;v<256;v++){a+=H[ch][v];if(a>n*.005){lo[ch]=v;break}}a=0;for(let v=255;v>=0;v--){a+=H[ch][v];if(a>n*.005){hi[ch]=v;break}}}
  const L=[0,1,2].map(ch=>{const t=new Uint8ClampedArray(256);const a=Math.min(lo[ch],40),b=Math.max(hi[ch],215);for(let v=0;v<256;v++)t[v]=Math.pow((v-a)/(b-a),.95)*255;return t});
  for(let i=0;i<p.length;i+=4){p[i]=L[0][p[i]];p[i+1]=L[1][p[i+1]];p[i+2]=L[2][p[i+2]]}x.putImageData(d,0,0);return c}
-$('#f-photo').addEventListener('change',ev=>{const f=ev.target.files[0];if(!f)return;const u=URL.createObjectURL(f);const im=new Image();
- im.onload=async()=>{URL.revokeObjectURL(u);const enh=enhance(im);cur.photoBig=enh.toDataURL('image/jpeg',.88);const im2=new Image();im2.src=cur.photoBig;await im2.decode().catch(()=>{});cur.photo=shrink(im2,200,248,.62,true);cur.photoCut='';showThumb();preview();
-  $('#phMsg').textContent='Photo améliorée. Suppression de l\'arrière-plan en cours… (la première fois : téléchargement de l\'outil ≈ 6 Mo)';
-  try{cur.photoCut=await detourer(cur.photoBig);$('#phMsg').textContent='Photo améliorée et arrière-plan supprimé ✓ (utilisés sur l\'affiche)';showThumb()}catch(err){$('#phMsg').textContent='Photo améliorée. L\'arrière-plan n\'a pas pu être supprimé ici ; vous pourrez importer un PNG détouré dans « Créer l\'affiche ».'}};
- im.onerror=()=>toast('Image illisible');im.src=u});
-$('#phDel').addEventListener('click',()=>{cur.photo='';cur.photoBig='';cur.photoCut='';$('#f-photo').value='';showThumb();preview()});
+function handlePhoto(k){$('#f-photo'+k).addEventListener('change',ev=>{const f=ev.target.files[0];if(!f)return;const msg=$('#phMsg'+k);msg.textContent='Traitement de la photo…';const u=URL.createObjectURL(f);const im=new Image();
+ im.onload=async()=>{URL.revokeObjectURL(u);const enh=enhance(im);cur['photoBig'+k]=enh.toDataURL('image/jpeg',.86);const im2=new Image();im2.src=cur['photoBig'+k];await im2.decode().catch(()=>{});cur['photo'+k]=shrink(im2,200,248,.6,true);cur['photoCut'+k]='';showThumb();preview();
+  msg.textContent='Photo améliorée. Suppression de l\'arrière-plan en cours… (la première fois : téléchargement de l\'outil ≈ 6 Mo)';
+  try{cur['photoCut'+k]=await detourer(cur['photoBig'+k]);msg.textContent='Photo améliorée et arrière-plan supprimé ✓';showThumb()}catch(err){msg.textContent='Photo améliorée. L\'arrière-plan n\'a pas pu être supprimé ici ; vous pourrez importer un PNG détouré dans « Créer l\'affiche ».'}};
+ im.onerror=()=>{msg.textContent='Cette image ne peut pas être lue. Essayez une photo JPG ou PNG.'};im.src=u});
+ $('#phDel'+k).addEventListener('click',()=>{cur['photo'+k]='';cur['photoBig'+k]='';cur['photoCut'+k]='';$('#f-photo'+k).value='';showThumb();preview()})}
+handlePhoto('');handlePhoto(2);
 function preview(){$('#preview').innerHTML=cardHTML(readForm());tick();fitNames($('#preview'))}
-window.resetForm=()=>{F.forEach(f=>$('#f-'+f).value='');$('#phrase').value='';$('#f-photo').value='';editId=null;cur={type:'mariage',theme:'or',photo:'',photoBig:'',photoCut:''};$('#f-music').value='aucune';$('#f-yt').value='';$('#ytBlock').classList.add('hide');showThumb();renderForm()};
+window.resetForm=()=>{F.forEach(f=>$('#f-'+f).value='');$('#phrase').value='';$('#f-photo').value='';$('#f-photo2').value='';editId=null;cur={type:'mariage',theme:'or',photo:'',photoBig:'',photoCut:'',photo2:'',photoBig2:'',photoCut2:''};$('#f-music').value='aucune';$('#f-yt').value='';$('#ytBlock').classList.add('hide');showThumb();renderForm()};
 window.nouveau=()=>{resetForm();go('creer')};
 
 window.analyser=()=>{
@@ -555,7 +561,7 @@ window.sauver=()=>{
  else{const e=Object.assign({id:uid(6),guests:[],tables:[],created:Date.now()},o);db.events.unshift(e);curEv=e}
  save();editId=null;location.hash='e-'+curEv.id;
 };
-window.editer=()=>{editId=curEv.id;cur={type:curEv.type,theme:curEv.theme,photo:curEv.photo||'',photoBig:curEv.photoBig||'',photoCut:curEv.photoCut||''};$('#f-music').value=curEv.music||'aucune';$('#f-yt').value=curEv.yt?'https://youtu.be/'+curEv.yt:'';$('#f-music').value=curEv.songKey||curEv.music||'aucune';majYt();F.forEach(f=>$('#f-'+f).value=curEv[f]||'');showThumb();go('creer')};
+window.editer=()=>{editId=curEv.id;cur={type:curEv.type,theme:curEv.theme,photo:curEv.photo||'',photoBig:curEv.photoBig||'',photoCut:curEv.photoCut||'',photo2:curEv.photo2||'',photoBig2:curEv.photoBig2||'',photoCut2:curEv.photoCut2||''};$('#f-music').value=curEv.music||'aucune';$('#f-yt').value=curEv.yt?'https://youtu.be/'+curEv.yt:'';$('#f-music').value=curEv.songKey||curEv.music||'aucune';majYt();F.forEach(f=>$('#f-'+f).value=curEv[f]||'');showThumb();go('creer')};
 
 /* ---------- list ---------- */
 const counts=e=>{const g=e.guests;const oui=g.filter(x=>x.status==='oui');return{tot:g.length,oui:oui.length,non:g.filter(x=>x.status==='non').length,att:g.filter(x=>x.status==='attente').length,places:oui.reduce((a,x)=>a+1+(+x.plus||0),0),entres:g.filter(x=>x.checked).length}};
@@ -584,7 +590,7 @@ $('#subtabs').addEventListener('click',e=>{const b=e.target.closest('button');if
 const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
 const baseUrl=()=>(db.base||(location.origin+location.pathname)).replace(/#.*$/,'');
-function invLink(e,g){const p={e:{id:e.id,type:e.type,theme:e.theme,title:e.title,hosts:e.hosts,date:e.date,time:e.time,place:e.place,city:e.city,dress:e.dress,msg:e.msg,phone:e.phone,photo:e.photo||'',music:e.music||'',yt:e.yt||'',tp:topicOf(e)}};if(g)p.g={id:g.id,n:g.name};return baseUrl()+'#i='+enc(p)}
+function invLink(e,g){const p={e:{id:e.id,type:e.type,theme:e.theme,title:e.title,hosts:e.hosts,date:e.date,time:e.time,place:e.place,city:e.city,dress:e.dress,msg:e.msg,phone:e.phone,photo:e.photo||'',photo2:e.photo2||'',music:e.music||'',yt:e.yt||'',tp:topicOf(e)}};if(g)p.g={id:g.id,n:g.name};return baseUrl()+'#i='+enc(p)}
 const waNum=p=>{let n=String(p||'').replace(/\D/g,'');if(n.startsWith('0'))n='243'+n.slice(1);if(n.length===9)n='243'+n;return n};
 function shareText(e,g){return `${g?'Bonjour '+g.name+',\n\n':''}${KICK[e.type]||''} ${tc(e.title)}\n${fmtDate(e.date,e.time)}\n${[e.place,e.city].filter(Boolean).join(', ')}\n\nOuvrez votre invitation et confirmez votre présence ici :\n${invLink(e,g)}`}
 async function partager(e,g){const t=shareText(e,g);if(window.Android&&Android.share){Android.share(t);return}if(navigator.share){try{await navigator.share({title:tc(e.title),text:t});return}catch(err){if(err&&err.name==='AbortError')return}}copy(t,'Invitation copiée : collez-la dans l\'application de votre choix')}
@@ -683,11 +689,12 @@ function icon(x,kind,X,Y,r,M,col,bg){const g=metalGrad(x,M,X-r,Y-r,X+r,Y+r);x.be
  x.restore()}
 function crown(x,X,Y,s,g){x.save();x.translate(X,Y);x.fillStyle=g;x.beginPath();x.moveTo(-s,s*.4);x.lineTo(-s,-s*.3);x.lineTo(-s*.5,s*.05);x.lineTo(0,-s*.55);x.lineTo(s*.5,s*.05);x.lineTo(s,-s*.3);x.lineTo(s,s*.4);x.closePath();x.fill();[-1,0,1].forEach(k=>{x.beginPath();x.arc(k*s,k?-s*.38:-s*.65,s*.12,0,7);x.fill()});x.restore()}
 function wrapLines(x,t,maxW){const w=String(t).split(/\s+/);const L=[];let l='';for(const a of w){const tt=l?l+' '+a:a;if(x.measureText(tt).width>maxW&&l){L.push(l);l=a}else l=tt}if(l)L.push(l);return L}
-async function photoLayer(e,o){const big=await loadImg(e.photoBig||e.photo);const cut=o.cut?await loadImg(e.photoCut):null;return{big,cut}}
+async function photoLayer(e,o){const sel=o.photos||'both';const a=await loadImg(e.photoBig||e.photo),ac=o.cut?await loadImg(e.photoCut):null,b=await loadImg(e.photoBig2||e.photo2),bc=o.cut?await loadImg(e.photoCut2):null;
+ let P1={big:a,cut:ac},P2={big:b,cut:bc};if(sel==='2'||(!a&&b)){P1=P2;P2={big:null,cut:null}}else if(sel==='1'){P2={big:null,cut:null}}return{big:P1.big,cut:P1.cut,big2:P2.big,cut2:P2.cut}}
 async function drawPoster(e,o){
  try{await Promise.all(['120px "'+SF+'"','700 120px "Cinzel"','700 80px "Playfair Display"','600 40px "Cormorant Garamond"','italic 500 40px "Cormorant Garamond"'].map(f=>document.fonts.load(f)))}catch(err){}
  const base=PALS[o.pal]||PALS.rose;const P=Object.assign({},base,o.c1?{bg1:o.c1}:{},o.c2?{bg2:o.c2}:{},o.cn?{name:o.cn}:{});const M=METALS[o.metal]||METALS.or;const C=FLC[P.fl]||FLC.rose;
- const R=rng(e.id+o.pal+o.layout);const {big,cut}=await photoLayer(e,o);const img=cut||big;
+ const R=rng(e.id+o.pal+o.layout);const {big,cut,big2,cut2}=await photoLayer(e,o);const img=cut||big,img2=cut2||big2;
  const W=1080,H=o.layout==='prestige'?1600:1350;const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.textAlign='center';x.textBaseline='alphabetic';
  // fond marbré
  const g0=x.createLinearGradient(0,0,W,H);g0.addColorStop(0,P.bg1);g0.addColorStop(.55,P.bg2);g0.addColorStop(1,P.bg1);x.fillStyle=g0;x.fillRect(0,0,W,H);
@@ -700,11 +707,13 @@ async function drawPoster(e,o){
  const date=e.date?e.date.split('-').map(Number):null;
  if(o.layout==='prestige'){
   // photo à droite
-  if(img){const PX=420,PY=340,PW=W-PX-30,PH=H-PY-120;const oc=document.createElement('canvas');oc.width=PW;oc.height=PH;const ox=oc.getContext('2d');
-   if(cut){const k=Math.min(PW*1.05/img.width,PH/img.height);const w=img.width*k,h=img.height*k;ox.drawImage(img,(PW-w)/2+40,PH-h,w,h)}else{cover(ox,img,0,0,PW,PH,.2)}
-   ox.globalCompositeOperation='destination-in';let gm=ox.createLinearGradient(0,0,PW,0);gm.addColorStop(0,'rgba(0,0,0,0)');gm.addColorStop(cut?.05:.28,'#000');gm.addColorStop(1,'#000');ox.fillStyle=gm;ox.fillRect(0,0,PW,PH);
-   gm=ox.createLinearGradient(0,0,0,PH);gm.addColorStop(0,cut?'#000':'rgba(0,0,0,0)');gm.addColorStop(cut?0:.08,'#000');gm.addColorStop(.82,'#000');gm.addColorStop(1,'rgba(0,0,0,0)');ox.fillStyle=gm;ox.fillRect(0,0,PW,PH);
-   x.save();x.shadowColor='rgba(0,0,0,.25)';x.shadowBlur=cut?25:0;x.drawImage(oc,PX,PY);x.restore()}
+  const slot=(im,isCut,PX,PY,PW,PH,feat)=>{const oc=document.createElement('canvas');oc.width=PW;oc.height=PH;const ox=oc.getContext('2d');
+   if(isCut){const k=Math.min(PW*1.05/im.width,PH/im.height);const w=im.width*k,h=im.height*k;ox.drawImage(im,(PW-w)/2+(feat?40:0),PH-h,w,h)}else{cover(ox,im,0,0,PW,PH,.2)}
+   ox.globalCompositeOperation='destination-in';let gm=ox.createLinearGradient(0,0,PW,0);gm.addColorStop(0,'rgba(0,0,0,0)');gm.addColorStop(isCut?.05:.25,'#000');gm.addColorStop(isCut?.95:.8,'#000');gm.addColorStop(1,isCut||feat?'#000':'rgba(0,0,0,0)');ox.fillStyle=gm;ox.fillRect(0,0,PW,PH);
+   gm=ox.createLinearGradient(0,0,0,PH);gm.addColorStop(0,isCut?'#000':'rgba(0,0,0,0)');gm.addColorStop(isCut?0:.08,'#000');gm.addColorStop(.82,'#000');gm.addColorStop(1,'rgba(0,0,0,0)');ox.fillStyle=gm;ox.fillRect(0,0,PW,PH);
+   x.save();x.shadowColor='rgba(0,0,0,.25)';x.shadowBlur=isCut?25:0;x.drawImage(oc,PX,PY);x.restore()};
+  if(img&&img2){slot(img2,!!cut2,500,470,340,H-470-150,false);slot(img,!!cut,610,340,W-610-30,H-340-120,true)}
+  else if(img){slot(img,!!cut,420,340,W-420-30,H-340-120,true)}
   drawFrame();
   // ornement haut
   const og=metalGrad(x,M,W/2-150,60,W/2+150,90);scroll(x,W/2-26,78,-1,1,120,og,3);scroll(x,W/2+26,78,1,1,120,og,3);heart(x,W/2,82,30,og);
@@ -740,7 +749,7 @@ async function drawPoster(e,o){
   sig(P.ink);
  }else{
   const ink=o.layout==='plein'?'#fff':P.ink;const cx=W/2;
-  if(o.layout==='plein'){if(img)cover(x,img,0,0,W,H);const gr=x.createLinearGradient(0,H*.35,0,H);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.55,'rgba(0,0,0,.6)');gr.addColorStop(1,'rgba(0,0,0,.88)');x.fillStyle=gr;x.fillRect(0,0,W,H);drawFrame();
+  if(o.layout==='plein'){if(big&&big2){cover(x,big,0,0,W/2,H);cover(x,big2,W/2,0,W/2,H);x.fillStyle=MG;x.fillRect(W/2-3,0,6,H)}else if(img)cover(x,big||img,0,0,W,H);const gr=x.createLinearGradient(0,H*.35,0,H);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.55,'rgba(0,0,0,.6)');gr.addColorStop(1,'rgba(0,0,0,.88)');x.fillStyle=gr;x.fillRect(0,0,W,H);drawFrame();
    x.fillStyle='#fff';x.font='italic 500 46px "Cormorant Garamond", serif';x.fillText(o.kicker,cx,H-500);const ts=fitFont(x,o.title,'700 # "Cinzel", serif',110,900);metalText(x,o.title,cx,H-500+ts+10,M,ts);
    const fs=fitFont(x,names2,'# "'+SF+'", cursive',130,940);x.fillStyle='#fff';x.fillText(names2,cx,H-500+ts+30+fs*.85);
    x.font='600 40px "Cormorant Garamond", serif';spaced(x,(fmtDate(e.date,e.time)||'').toUpperCase(),cx,H-170,3);x.font='34px "Cormorant Garamond", serif';x.fillText([o.lieu1,o.lieu2].filter(Boolean).join(' '),cx,H-122);
@@ -748,7 +757,9 @@ async function drawPoster(e,o){
   }else{
    drawFrame();x.fillStyle=ink;x.font='italic 500 40px "Cormorant Garamond", serif';x.fillText(o.kicker,cx,135);const ts=fitFont(x,o.title,'700 # "Cinzel", serif',96,820);metalText(x,o.title,cx,140+ts,M,ts);
    const top=170+ts;let ph;
-   if(o.layout==='cercle'){const r=245,cy=top+r+40;for(let a=0;a<72;a++){const t=a/72*Math.PI*2;const rr=r+28+(a%2?6:0);x.save();x.beginPath();x.ellipse(cx+Math.cos(t)*rr,cy+Math.sin(t)*rr,12,5,t,0,7);x.fillStyle=a%3?MG:P.name;x.fill();x.restore()}
+   if(o.layout==='cercle'&&big2){const r=190,cy=top+r+60;[[cx+150,big2],[cx-150,big]].forEach(([X,im])=>{x.save();x.beginPath();x.arc(X,cy,r,0,7);x.clip();cover(x,im,X-r,cy-r,2*r,2*r);x.restore();x.strokeStyle=MG;x.lineWidth=8;x.beginPath();x.arc(X,cy,r,0,7);x.stroke()});heart(x,cx,cy+r-10,60,MG);ph=2*r+100}
+   else if(o.layout==='arche'&&big2){const aw=330,ah=440,ay=top+30;[[cx-aw-12,big],[cx+12,big2]].forEach(([ax,im],i)=>{const arch=()=>{x.beginPath();x.moveTo(ax,ay+ah);x.lineTo(ax,ay+aw/2);x.arc(ax+aw/2,ay+aw/2,aw/2,Math.PI,0);x.lineTo(ax+aw,ay+ah);x.closePath()};x.save();arch();x.clip();cover(x,im,ax,ay,aw,ah);x.restore();x.strokeStyle=MG;x.lineWidth=8;arch();x.stroke()});ph=ah+60}
+   else if(o.layout==='cercle'){const r=245,cy=top+r+40;for(let a=0;a<72;a++){const t=a/72*Math.PI*2;const rr=r+28+(a%2?6:0);x.save();x.beginPath();x.ellipse(cx+Math.cos(t)*rr,cy+Math.sin(t)*rr,12,5,t,0,7);x.fillStyle=a%3?MG:P.name;x.fill();x.restore()}
     x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();if(big)cover(x,big,cx-r,cy-r,2*r,2*r);else{x.fillStyle=P.bg2;x.fillRect(cx-r,cy-r,2*r,2*r);x.fillStyle=dark;x.font='150px "'+SF+'", cursive';x.fillText(initials(names2),cx,cy+50)}x.restore();x.strokeStyle=MG;x.lineWidth=9;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();ph=2*r+80;
    }else{const aw=440,ah=540,ax=cx-aw/2,ay=top+20;const arch=()=>{x.beginPath();x.moveTo(ax,ay+ah);x.lineTo(ax,ay+aw/2);x.arc(cx,ay+aw/2,aw/2,Math.PI,0);x.lineTo(ax+aw,ay+ah);x.closePath()};
     x.save();arch();x.clip();if(big)cover(x,big,ax,ay,aw,ah);else{x.fillStyle=P.bg2;x.fillRect(ax,ay,aw,ah);x.fillStyle=dark;x.font='140px "'+SF+'", cursive';x.fillText(initials(names2),cx,ay+ah/2+50)}x.restore();x.strokeStyle=MG;x.lineWidth=9;arch();x.stroke();ph=ah+40}
@@ -783,6 +794,7 @@ window.imageInvitation=async()=>{const e=curEv;const o=Object.assign(posterDefau
  <div class="g2"><div><label for="po-c1">Couleur de fond (personnalisée)</label><input type="color" id="po-c1" data-k="c1" value="${o.c1||(PALS[o.pal]||PALS.rose).bg1}"></div><div><label for="po-cn">Couleur des noms</label><input type="color" id="po-cn" data-k="cn" value="${o.cn||(PALS[o.pal]||PALS.rose).name}"></div></div>
  <button class="btn2 mini" id="poReset" style="margin-top:6px">Revenir aux couleurs du modèle</button>
  <label>Dorure</label><div class="chips" id="poMet">${[['or','Or'],['argent','Argent'],['rose','Or rose']].map(([k,l])=>`<button data-v="${k}" class="${o.metal===k?'on':''}">${l}</button>`).join('')}</div>
+ ${(e.photo&&e.photo2)?`<label>Photos sur l'affiche</label><div class="chips" id="poPh">${[['both','Les deux'],['1','Photo 1'],['2','Photo 2']].map(([k,l])=>`<button data-v="${k}" class="${(o.photos||'both')===k?'on':''}">${l}</button>`).join('')}</div>`:''}
  <label>Photo</label><div class="row"><button class="btn2 mini" id="poCut">Détourer la photo automatiquement</button><label class="btn2 btn mini" style="margin:0;font-weight:700">Importer un PNG détouré<input type="file" id="poPng" accept="image/png" hidden></label></div>
  <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="po-cut" ${o.cut?'checked':''} style="width:auto;min-height:0"> Utiliser la photo détourée</label>
  <p class="small" id="poCutMsg">${e.photoCut?'Photo détourée prête.':e.photoBig?'Le détourage enlève le fond derrière le couple (bêta).':'Ajoutez d\'abord une photo dans « Modifier ».'}</p>
@@ -792,7 +804,7 @@ window.imageInvitation=async()=>{const e=curEv;const o=Object.assign(posterDefau
  const render=async()=>{if(busy){clearTimeout(tm);tm=setTimeout(render,300);return}busy=true;url=await drawPoster(e,o);busy=false;const box=$('#pImg');if(!box)return;box.innerHTML=`<img src="${url}" alt="Affiche" style="width:100%;border-radius:12px">`;$('#dlImg').href=url};
  const later=()=>{clearTimeout(tm);tm=setTimeout(()=>{persist();render()},350)};
  const chip=(id,key,extra)=>$(id).addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;o[key]=b.dataset.v;document.querySelectorAll(id+' button').forEach(z=>z.classList.toggle('on',z===b));if(extra)extra();later()});
- chip('#poLay','layout');chip('#poPal','pal',()=>{o.c1='';o.cn='';$('#po-c1').value=PALS[o.pal].bg1;$('#po-cn').value=PALS[o.pal].name});chip('#poMet','metal');
+ chip('#poLay','layout');if($('#poPh'))chip('#poPh','photos');chip('#poPal','pal',()=>{o.c1='';o.cn='';$('#po-c1').value=PALS[o.pal].bg1;$('#po-cn').value=PALS[o.pal].name});chip('#poMet','metal');
  document.querySelectorAll('#mBody input[data-k]').forEach(i=>i.addEventListener('input',()=>{o[i.dataset.k]=i.value;if(i.dataset.k==='c1')o.c2=shade(i.value,-.22);later()}));
  $('#poReset').addEventListener('click',()=>{o.c1='';o.c2='';o.cn='';$('#po-c1').value=PALS[o.pal].bg1;$('#po-cn').value=PALS[o.pal].name;later()});
  $('#po-flowers').addEventListener('change',ev=>{o.flowers=ev.target.checked;later()});$('#po-cut').addEventListener('change',ev=>{o.cut=ev.target.checked;later()});
