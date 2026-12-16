@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SAMMTIK ÉVENTS</title>
 <meta name="claude:search" content="Application gratuite pour créer des invitations d'événements (mariage, dot, collation des grades, anniversaire, baptême), les partager par WhatsApp, suivre les réponses des invités, faire un plan de table et contrôler les billets QR à l'entrée. Interface indigo et or, en français. Semblable à un gestionnaire d'invitations et de RSVP.">
-<meta name="theme-color" content="#1b1446">
+<meta name="theme-color" content="#0c1572">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -13,13 +13,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f7f5ff,#0e0b24);--card:light-dark(#fff,#1a1540);--ink:light-dark(#17123a,#f1eeff);--mute:light-dark(#5d5880,#aaa4d4);--line:light-dark(#e1dcf5,#2d2760);--indigo:#1b1446;--gold:#f2b01e;--coral:#ff5a3c;--ok:#1f9d55;--no:#d64545}
+:root{color-scheme:light dark;--bg:light-dark(#f7f5ff,#0e0b24);--card:light-dark(#fff,#1a1540);--ink:light-dark(#17123a,#f1eeff);--mute:light-dark(#5d5880,#aaa4d4);--line:light-dark(#e1dcf5,#2d2760);--indigo:#0c1572;--gold:#f705be;--coral:#c4048f;--amber:#f2b01e;--ok:#1f9d55;--no:#d64545}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Unbounded,Manrope,sans-serif;line-height:1.1;margin:0 0 .4em}
 button,input,select,textarea{font:inherit;font-size:16px}
-button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--gold);color:#1b1446;font-weight:700;cursor:pointer;text-decoration:none}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--gold);color:#fff;font-weight:700;cursor:pointer;text-decoration:none}
 .btn2{background:transparent;color:var(--ink);border:1.5px solid var(--line)}.btn3{background:var(--coral);color:#fff}.wa{background:#25d366;color:#08331a}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
@@ -36,14 +36,14 @@ label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
 header.top{background:var(--indigo);color:#fff;position:sticky;top:0;z-index:20}
 header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;flex-wrap:wrap}
 .logo{font-family:Unbounded;font-weight:700;font-size:18px;color:#fff;text-decoration:none;display:flex;gap:8px;align-items:center}
-.logo b{color:var(--gold)}
+.logo b{color:#ff6fd8}
 nav.tabs{display:flex;gap:4px;overflow-x:auto}
 nav.tabs a{color:#d9d4ff;text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:600;white-space:nowrap;font-size:15px}
 nav.tabs a.on{background:rgba(255,255,255,.12);color:#fff}
 </style>
 <header class="top" id="topbar">
  <div class="wrap">
-  <a class="logo" href="#accueil"><svg width="26" height="26" viewBox="0 0 26 26"><rect width="26" height="26" rx="7" fill="#f2b01e"/><path d="M6 9h14v10H6z" fill="none" stroke="#1b1446" stroke-width="2"/><path d="M6 9l7 6 7-6" fill="none" stroke="#1b1446" stroke-width="2"/></svg>SAMMTIK <b>ÉVENTS</b></a>
+  <a class="logo" href="#accueil"><img src="logo-embleme.png" alt="" width="34" height="34" style="background:#fff;border-radius:9px;padding:3px;object-fit:contain">SAMMTIK <b>ÉVENTS</b></a>
   <nav class="tabs">
    <a href="#accueil" data-v="accueil">Accueil</a>
    <a href="#creer" data-v="creer">Créer</a>
@@ -61,6 +61,7 @@ nav.tabs a.on{background:rgba(255,255,255,.12);color:#fff}
 .hero h1{font-size:clamp(32px,5vw,52px);line-height:1.05}
 .hero p{color:#d9d4ff;font-size:17px;max-width:34em}
 .free{display:inline-block;background:var(--coral);color:#fff;font-weight:700;padding:6px 12px;border-radius:99px;font-size:14px;margin-bottom:14px}
+.logoHero{background:#fff;border-radius:28px;padding:24px;display:grid;place-items:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}.logoHero img{width:100%;max-width:380px;height:auto}.tag{font-family:'Playfair Display',serif;font-style:italic;font-size:22px;color:#ff6fd8;margin:0 0 10px}
 .mock{position:relative;height:440px}
 .mock .inv{position:absolute;width:250px;border-radius:20px;padding:26px 20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.4)}
 .mock .a{left:4%;top:20px;transform:rotate(-7deg);background:#111;color:#f2d27a;border:2px solid #c9a24a}
@@ -69,27 +70,26 @@ nav.tabs a.on{background:rgba(255,255,255,.12);color:#fff}
 .mock .inv strong{font-family:'Playfair Display';font-size:30px;display:block;margin:10px 0;line-height:1.1}
 .mock .qr{width:70px;height:70px;margin:14px auto 0;background:repeating-linear-gradient(90deg,currentColor 0 6px,transparent 6px 10px),repeating-linear-gradient(0deg,currentColor 0 6px,transparent 6px 11px);background-blend-mode:multiply;opacity:.8;border-radius:6px}
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:36px 0}
-.steps .card h3{font-size:16px}.steps .card span{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--gold);color:#1b1446;font-weight:800;margin-bottom:10px}
+.steps .card h3{font-size:16px}.steps .card span{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--gold);color:#fff;font-weight:800;margin-bottom:10px}
 .feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding-bottom:40px}
 .feats .card{border-left:0}
-.cta{background:var(--gold);color:#1b1446;padding:36px 0}
+.cta{background:var(--gold);color:#fff;padding:36px 0}
 .cta .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
-.cta h2{font-size:clamp(22px,3vw,32px);margin:0}.cta button{background:#1b1446;color:#fff}
-@media(max-width:820px){.hero .wrap{grid-template-columns:1fr}.mock{height:330px}.mock .inv{width:200px}.steps,.feats{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.cta h2{font-size:clamp(22px,3vw,32px);margin:0}.cta button{background:#fff;color:#0c1572}
+@media(max-width:820px){.hero .wrap{grid-template-columns:1fr}.logoHero img{max-width:260px}.mock{height:330px}.mock .inv{width:200px}.steps,.feats{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(max-width:480px){.steps,.feats{grid-template-columns:1fr}}
 </style>
 <main id="v-accueil" class="view">
  <section class="hero"><div class="wrap">
   <div>
    <span class="free">100 % gratuit · sans forfait · invités illimités</span>
+   <p class="tag">L'art de célébrer autrement…</p>
    <h1>Vos invitations d'événements, prêtes en 2 minutes.</h1>
    <p>Mariage, présentation, pré-dot, dot, collation des grades, anniversaire, baptême, deuil ou conférence : décrivez votre événement en une phrase, SAMMTIK ÉVENTS crée l'invitation, vous la partagez sur WhatsApp et vous suivez les réponses de vos invités.</p>
    <div class="row" style="margin-top:20px"><button onclick="go('creer')">Créer mon invitation</button><button class="btn2" style="color:#fff;border-color:#4a4280" onclick="go('evenements')">Mes événements</button></div>
   </div>
-  <div class="mock" aria-hidden="true">
-   <div class="inv a"><i>Mariage de</i><strong>Grâce &amp; Jonathan</strong><i>Samedi 12 juin 2027 · Kinshasa</i><div class="qr"></div></div>
-   <div class="inv b"><i>Vous êtes invité à la dot de</i><strong>Merveille</strong><i>Kikwit · 15h00</i><div class="qr"></div></div>
-  </div>
+  <div class="logoHero"><img src="logo.png" alt="Logo SAMMTIK EVENTS – L'art de célébrer autrement"></div>
+</div>
  </div></section>
  <div class="wrap">
   <div class="steps">
@@ -288,7 +288,7 @@ th{font-size:13px;color:var(--mute);font-weight:600}
   <p class="small" id="waNum"></p>
   <div id="myTicket" class="hide" style="text-align:center;margin-top:14px"><p style="font-weight:700;margin:0">Votre billet d'entrée</p><div id="myQr" style="display:inline-block;background:#fff;padding:10px;border-radius:12px;margin-top:8px"></div><p id="myCode" style="font-family:Unbounded;font-size:22px;margin:6px 0 0"></p><p class="small">Faites une capture d'écran et présentez-la à l'entrée.</p></div>
  </div>
- <p class="small" style="text-align:center;color:#aaa4d4;margin-top:20px">Invitation créée gratuitement avec SAMMTIK ÉVENTS</p>
+ <p class="small" style="text-align:center;color:#aaa4d4;margin-top:20px"><img src="logo-embleme.png" alt="" width="40" height="40" style="background:#fff;border-radius:10px;padding:3px;vertical-align:middle;margin-right:6px">SAMMTIK ÉVENTS · L'art de célébrer autrement…</p>
 </div></main>
 
 <!-- MODAL -->
@@ -298,7 +298,7 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 </style>
 <div id="modal" class="hide" role="dialog" aria-modal="true"><div class="card"><div id="mBody"></div><div class="row" style="margin-top:16px;justify-content:flex-end" id="mBtns"></div></div></div>
 
-<footer style="text-align:center;padding:24px;color:var(--mute);font-size:13px" id="foot">SAMMTIK ÉVENTS · une solution SAMMTIK CONSULTING SARL · gratuit pour tous</footer>
+<footer style="text-align:center;padding:24px;color:var(--mute);font-size:13px" id="foot">SAMMTIK ÉVENTS · L'art de célébrer autrement… · une solution SAMMTIK CONSULTING SARL · gratuit pour tous</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -351,7 +351,7 @@ addEventListener('hashchange',route);
 function modal(html,btns=[['Fermer',null]]){$('#mBody').innerHTML=html;$('#mBtns').innerHTML='';btns.forEach(([l,fn,cls])=>{const b=document.createElement('button');b.textContent=l;if(cls)b.className=cls;b.onclick=()=>{if(!fn||fn()!==false)$('#modal').classList.add('hide')};$('#mBtns').appendChild(b)});$('#modal').classList.remove('hide')}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')$('#modal').classList.add('hide')});
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'Copié !')}catch(e){modal('<p>Copiez ce texte :</p><textarea rows="6" readonly>'+esc(t)+'</textarea>')}}
-function toast(t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1b1446;color:#fff;padding:12px 18px;border-radius:12px;z-index:60;font-weight:600';document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+function toast(t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0c1572;color:#fff;padding:12px 18px;border-radius:12px;z-index:60;font-weight:600';document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
 
 /* ---------- create form ---------- */
 const F=['title','hosts','date','time','place','city','dress','phone','msg'];
@@ -406,7 +406,7 @@ const counts=e=>{const g=e.guests;const oui=g.filter(x=>x.status==='oui');return
 function renderList(){
  $('#base').value=db.base||'';
  if(!db.events.length){$('#evlist').innerHTML=`<div class="empty card" style="grid-column:1/-1"><h3>Aucun événement pour l'instant</h3><p class="small">Créez votre première invitation, c'est gratuit.</p><button onclick="nouveau()">Créer une invitation</button></div>`;return}
- $('#evlist').innerHTML=db.events.map(e=>{const c=counts(e);const w=x=>c.tot?x/c.tot*100:0;return`<div class="card"><span class="pill p-attente">${esc((TYPES.find(t=>t[0]===e.type)||[0,'Autre'])[1])}</span><h3 style="margin-top:10px">${esc(e.title)}</h3><div class="meta">${esc(fmtDate(e.date,e.time))}<br>${esc([e.place,e.city].filter(Boolean).join(', '))}</div><div class="bar"><i style="width:${w(c.oui)}%;background:var(--ok)"></i><i style="width:${w(c.non)}%;background:var(--no)"></i><i style="width:${w(c.att)}%;background:var(--gold)"></i></div><div class="small">${c.oui} confirmés · ${c.non} absents · ${c.att} en attente</div><div class="row" style="margin-top:14px"><a class="btn" href="#e-${esc(e.id)}">Ouvrir</a><button class="btn2" data-del="${esc(e.id)}">Supprimer</button></div></div>`}).join('');
+ $('#evlist').innerHTML=db.events.map(e=>{const c=counts(e);const w=x=>c.tot?x/c.tot*100:0;return`<div class="card"><span class="pill p-attente">${esc((TYPES.find(t=>t[0]===e.type)||[0,'Autre'])[1])}</span><h3 style="margin-top:10px">${esc(e.title)}</h3><div class="meta">${esc(fmtDate(e.date,e.time))}<br>${esc([e.place,e.city].filter(Boolean).join(', '))}</div><div class="bar"><i style="width:${w(c.oui)}%;background:var(--ok)"></i><i style="width:${w(c.non)}%;background:var(--no)"></i><i style="width:${w(c.att)}%;background:var(--amber)"></i></div><div class="small">${c.oui} confirmés · ${c.non} absents · ${c.att} en attente</div><div class="row" style="margin-top:14px"><a class="btn" href="#e-${esc(e.id)}">Ouvrir</a><button class="btn2" data-del="${esc(e.id)}">Supprimer</button></div></div>`}).join('');
 }
 $('#evlist').addEventListener('click',e=>{const id=e.target.dataset.del;if(!id)return;modal('<p>Supprimer cet événement et toute sa liste d\'invités ?</p>',[['Annuler',null,'btn2'],['Supprimer',()=>{db.events=db.events.filter(x=>x.id!==id);save();renderList()},'btn3']])});
 $('#base').addEventListener('change',()=>{db.base=$('#base').value.trim();save()});
@@ -494,7 +494,7 @@ function checkCode(raw){const e=db.events.find(x=>x.id===$('#ckEvent').value);if
  else if(g.checked)res('warn',g.name+' est déjà entré(e).');
  else{g.checked=true;save();res('ok',g.name+(+g.plus?' + '+g.plus+' accompagnant(s)':'')+(g.table?' · '+g.table:''))}
  ckCount()}
-function res(k,t){const col={ok:'var(--ok)',no:'var(--no)',warn:'var(--gold)'}[k];$('#ckRes').innerHTML=`<div style="background:${col};color:${k==='warn'?'#1b1446':'#fff'};padding:18px;border-radius:14px;font-weight:700;font-size:18px">${k==='ok'?'Bienvenue ! ':''}${esc(t)}</div>`}
+function res(k,t){const col={ok:'var(--ok)',no:'var(--no)',warn:'var(--amber)'}[k];$('#ckRes').innerHTML=`<div style="background:${col};color:${k==='warn'?'#0c1572':'#fff'};padding:18px;border-radius:14px;font-weight:700;font-size:18px">${k==='ok'?'Bienvenue ! ':''}${esc(t)}</div>`}
 window.verifier=()=>{checkCode($('#ckCode').value);$('#ckCode').value=''};
 $('#ckCode').addEventListener('keydown',e=>{if(e.key==='Enter')verifier()});
 let scan=null;
