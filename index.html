@@ -392,7 +392,7 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 </style>
 <div id="modal" class="hide" role="dialog" aria-modal="true"><div class="card"><div id="mBody"></div><div class="row" style="margin-top:16px;justify-content:flex-end" id="mBtns"></div></div></div>
 
-<footer style="text-align:center;padding:24px;color:var(--mute);font-size:13px" id="foot">SAMMTIK ÉVENTS · L'art de célébrer autrement… · une solution SAMMTIK CONSULTING SARL · gratuit pour tous</footer>
+<footer style="text-align:center;padding:24px;color:var(--mute);font-size:13px" id="foot">SAMMTIK ÉVENTS · L'art de célébrer autrement… · une solution SAMMTIK CONSULTING SARL · gratuit pour tous · version 2.3 (liens courts)</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -936,7 +936,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;['#inst
 const doInstall=async()=>{if(!deferred){modal('<p>Sur Android : ouvrez le menu ⋮ de Chrome puis « Installer l\'application » ou « Ajouter à l\'écran d\'accueil ».</p><p>Sur ordinateur : cliquez sur l\'icône d\'installation à droite de la barre d\'adresse (Chrome ou Edge).</p>');return}deferred.prompt();const r=await deferred.userChoice;deferred=null;['#installBtn','#installBtn2'].forEach(s=>$(s).classList.add('hide'));if(r.outcome==='accepted')toast('Application installée !')};
 $('#installBtn').addEventListener('click',doInstall);$('#installBtn2').addEventListener('click',doInstall);
 addEventListener('appinstalled',()=>{const c=$('#installCard');if(c)c.classList.add('hide')});
-if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl)return;rl=true;if(!/^#i=/.test(location.hash))location.reload()})}
 
 route();
 if(!/^#i=/.test(location.hash)){db.events.forEach(topicOf);save();syncAll()}
