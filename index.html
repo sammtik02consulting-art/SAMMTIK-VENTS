@@ -480,11 +480,14 @@ async function makeCouple(o){if(o.photoCut&&o.photoCut2){o.photoCouple=await cou
 /* ---------- liens courts personnalisés (is.gd) ---------- */
 const slugify=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/&/g,' et ').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_+|_+$/g,'').split('_').map(w=>w?w[0].toUpperCase()+w.slice(1).toLowerCase():'').join('_');
 function isgd(long,kw){return new Promise(res=>{const cb='isgd'+Date.now()+Math.floor(Math.random()*1e5);const sc=document.createElement('script');let done=false;const fin=d=>{if(done)return;done=true;clearTimeout(t);try{delete window[cb]}catch(err){}sc.remove();res(d)};const t=setTimeout(()=>fin(null),12000);window[cb]=d=>fin(d);sc.onerror=()=>fin(null);sc.src='https://is.gd/create.php?format=json&callback='+cb+'&url='+encodeURIComponent(long)+(kw?'&shorturl='+encodeURIComponent(kw):'');document.head.appendChild(sc)})}
-async function shortLink(e,g){const holder=g||e;let long=invLink(e,g);if(long.length>4900)long=invLink(e,g,true);if(long.length>4900)return invLink(e,g);if(holder.short&&holder.shortFor===long)return holder.short;
+async function shortLink(e,g){const holder=g||e;const full=invLink(e,g),light=invLink(e,g,true);
+ if(holder.short&&(holder.shortFor===full||holder.shortFor===light))return holder.short;
  const names=slugify(e.title.replace(/\s+(et|&)\s+/i,' et ')).split('_');let base=(g?names.filter(w=>w!=='Et').slice(0,2).join('_'):names.join('_'))||'Invitation';
- const gp=g?'_'+slugify(g.name).split('_')[0]:'';const kws=[];for(let i=0;i<3;i++){let k=(base.slice(0,g?16:24)+gp+(i?'_'+(i===1?new Date().getFullYear():Math.floor(10+Math.random()*89)):'')).slice(0,30);while(k.length<5)k+='_';kws.push(k)}
- for(const k of kws){const d=await isgd(long,k);if(d&&d.shorturl){holder.short=d.shorturl;holder.shortFor=long;save();return d.shorturl}if(!d||d.errorcode===3)break}
- const d=await isgd(long);if(d&&d.shorturl){holder.short=d.shorturl;holder.shortFor=long;save();return d.shorturl}return long}
+ const gp=g?'_'+slugify(g.name).split('_')[0]:'';const kws=[];for(let i=0;i<3;i++){let k=(base.slice(0,g?16:24)+gp+(i?'_'+(i===1?new Date().getFullYear():Math.floor(10+Math.random()*89)):'')).slice(0,30);while(k.length<5)k+='_';kws.push(k)}kws.push('');
+ let lastErr='';const longs=full.length<=4900&&full!==light?[full,light]:[light];
+ for(const long of longs){for(const k of kws){const d=await isgd(long,k);if(d&&d.shorturl){holder.short=d.shorturl;holder.shortFor=long;save();return d.shorturl}
+   if(!d){lastErr='pas de réponse du service (connexion ?)';break}lastErr=d.errormessage||('code '+d.errorcode);if(d.errorcode===3)break;if(d.errorcode===1)break}}
+ toast('Lien court indisponible ('+lastErr+'). Lien long utilisé.');return light}
 function openExt(url,pre){if(window.Android){location.href=url;return}if(pre&&!pre.closed){pre.location=url}else{const w=window.open(url,'_blank');if(!w)location.href=url}}
 async function envoyer(kind,e,g){const pre=(kind==='wa'&&!window.Android&&!/Mobi|Android/i.test(navigator.userAgent))?window.open('about:blank','_blank'):null;
  toast('Préparation du lien…');const link=await shortLink(e,g);const t=shareText(e,g,link);
