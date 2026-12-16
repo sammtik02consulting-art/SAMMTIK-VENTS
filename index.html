@@ -32,7 +32,7 @@ body{font-size:15px}
 .wrap{padding:0 14px}
 header.top .wrap{min-height:auto;padding-block:8px;gap:6px}
 .logo{font-size:15px}.logo img{width:28px;height:28px}
-nav.tabs{width:100%;justify-content:space-between}nav.tabs a{padding:8px 8px;font-size:13px}
+nav.tabs{width:100%;justify-content:space-between;overflow-x:auto;scrollbar-width:none;gap:0}nav.tabs::-webkit-scrollbar{display:none}nav.tabs a{padding:8px 6px;font-size:12.5px;white-space:nowrap;flex:none}
 #installBtn{display:none!important}
 .hero{padding:22px 0 30px}.hero h1{font-size:26px}.hero p{font-size:15px}.tag{font-size:18px!important}.free{font-size:12px;padding:5px 10px}
 .hero .row button{flex:1}
@@ -97,6 +97,7 @@ nav.tabs a.on{background:rgba(255,255,255,.12);color:#fff}
    <a href="#creer" data-v="creer">Créer</a>
    <a href="#evenements" data-v="evenements">Mes événements</a>
    <a href="#controle" data-v="controle">Contrôle</a>
+   <a href="#services" data-v="services">Services</a>
   </nav>
   <button id="installBtn" class="hide" style="min-height:40px">Installer l'application</button>
  </div>
@@ -157,6 +158,7 @@ nav.tabs a.on{background:rgba(255,255,255,.12);color:#fff}
    <div class="card"><h3>Thèmes premium offerts</h3><p class="small">Or royal, Wax Kitoko, Bleu Congo, Lilas et Blanc pur.</p></div>
   </div>
  </div>
+ <div class="wrap" style="padding-bottom:36px"><div class="card" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;border:2px solid var(--gold)"><div style="font-size:40px">✨</div><div style="flex:1;min-width:220px"><h3 style="font-size:18px;margin-bottom:4px">Pas le temps ? On s'occupe de tout</h3><p class="small" style="margin:0">Création clé en main, impression des affiches et cartes, accueil des invités le jour J, options Prestige, forfaits pour les universités et prestataires recommandés.</p></div><button onclick="go('services')">Voir les services</button></div></div>
  <section class="cta"><div class="wrap"><h2>Prêt à inviter vos proches ?</h2><button onclick="go('creer')">Commencer gratuitement</button></div></section>
 </main>
 
@@ -242,6 +244,9 @@ nav.tabs a.on{background:rgba(255,255,255,.12);color:#fff}
 .t-bleu{background:#0b4fc4;color:#fff;background-image:linear-gradient(160deg,transparent 70%,#f7d618 70% 74%,#ce1021 74% 78%,transparent 78%)}
 .t-lilas{background:#efe6ff;color:#3b2470;border:2px solid #c9b3f5}
 .t-blanc{background:#fff;color:#16133a;border:2px solid #e3e0f0}
+.t-diamant{background:#0d1b3d;color:#eaf2ff;border:2px solid #9fb8e8;background-image:radial-gradient(circle at 20% 10%,rgba(255,255,255,.18) 0 2px,transparent 3px),radial-gradient(circle at 80% 30%,rgba(255,255,255,.14) 0 2px,transparent 3px),linear-gradient(160deg,#16295a,#0d1b3d 60%,#1c3570);background-size:90px 90px,120px 120px,100% 100%}
+.t-rubis{background:#4a0618;color:#ffe6c7;border:2px solid #e2b867;background-image:radial-gradient(circle at 50% -20%,rgba(226,184,103,.35),transparent 60%),linear-gradient(160deg,#6d0b26,#3a0412)}
+.themes button.pr{position:relative}.themes button.pr::after{content:"👑";position:absolute;top:-10px;right:-8px;font-size:16px}
 </style>
 
 <!-- EVENEMENTS -->
@@ -290,6 +295,7 @@ th{font-size:13px;color:var(--mute);font-weight:600}
  <div class="wrap" style="padding-bottom:48px">
   <div class="stats" id="stats"></div>
   <div class="card" style="margin-bottom:18px"><h3 style="font-size:17px">Lien de l'invitation à envoyer aux invités</h3><div class="row"><input id="evLink" readonly style="flex:1;min-width:200px;font-size:14px"><button onclick="envoyer('copy',curEv,null)">Copier</button><button class="wa" onclick="envoyer('wa',curEv,null)">WhatsApp</button><button class="btn2" onclick="envoyer('sms',curEv,null)">SMS</button><button class="btn2" onclick="envoyer('share',curEv,null)">Partager (Facebook, Telegram, e-mail…)</button><button class="btn2" onclick="apercu()">Voir l'animation</button></div><p class="small" style="margin-bottom:0">Ce lien ouvre l'invitation animée. Pour un lien personnalisé au nom de chaque invité, utilisez le bouton WhatsApp de la liste ci-dessous. Les ouvertures et les réponses des invités arrivent automatiquement dans la liste (ouvrez l'application au moins une fois par jour).</p></div>
+  <div class="card" id="evSvc" style="margin-bottom:18px"></div>
   <div class="subtabs" id="subtabs">
    <button data-t="invites" class="on">Invités</button><button data-t="reponses">Importer des réponses</button><button data-t="plan">Plan de table</button><button data-t="billets">Billets QR</button>
   </div>
@@ -383,6 +389,29 @@ th{font-size:13px;color:var(--mute);font-weight:600}
   <div id="myTicket" class="hide" style="text-align:center;margin-top:14px"><p style="font-weight:700;margin:0">Votre billet d'entrée</p><div id="myQr" style="display:inline-block;background:#fff;padding:10px;border-radius:12px;margin-top:8px"></div><p id="myCode" style="font-family:Unbounded;font-size:22px;margin:6px 0 0"></p><p class="small">Faites une capture d'écran et présentez-la à l'entrée.</p></div>
  </div>
  <p class="small" style="text-align:center;color:#aaa4d4;margin-top:20px"><img src="logo-embleme.png" alt="" width="40" height="40" style="background:#fff;border-radius:10px;padding:3px;vertical-align:middle;margin-right:6px">SAMMTIK ÉVENTS · L'art de célébrer autrement…</p>
+ <p id="invPromo" style="text-align:center;margin:8px 0 30px"><a id="invPromoA" class="btn btn2" style="color:#fff;border-color:#4a4280" href="./#accueil">Créez vous aussi votre invitation gratuitement →</a></p>
+</div></main>
+
+<!-- SERVICES -->
+<style>
+.svc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 34px}
+.svc .card{display:flex;flex-direction:column;gap:6px}.svc .card .ic{font-size:30px}.svc .card h3{font-size:17px;margin:0}.svc .card p{margin:0;flex:1}
+.price{align-self:flex-start;background:var(--indigo);color:#fff;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700}
+.prov{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:12px 0 18px}
+.prov .card{padding:16px}.prov .free2{border-style:dashed;opacity:.85}
+.ckl label{display:flex;gap:8px;align-items:center;font-weight:500;margin:6px 0}.ckl input{width:auto;min-height:auto}
+@media(max-width:900px){.svc{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.svc{grid-template-columns:1fr}}
+</style>
+<main id="v-services" class="view hide"><div class="wrap" style="padding:28px 18px 48px">
+ <h1>Services SAMMTIK</h1>
+ <p class="small" style="font-size:15px;max-width:46em">L'application reste gratuite pour tous. Si vous voulez aller plus loin, l'équipe SAMMTIK s'en occupe. Choisissez un service : votre demande part directement sur WhatsApp, avec paiement par M-Pesa, Airtel Money ou Orange Money.</p>
+ <div class="svc" id="svcList"></div>
+ <h2 id="prestataires">Prestataires recommandés</h2>
+ <p class="small" style="font-size:15px">Traiteurs, salles, photographes, DJ, décorateurs… des professionnels recommandés par SAMMTIK pour réussir votre événement.</p>
+ <div class="chips" id="provCats"></div>
+ <div class="prov" id="provList"></div>
+ <div class="card" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><h3 style="font-size:17px;margin-bottom:4px">Vous êtes prestataire ?</h3><p class="small" style="margin:0">Faites connaître votre entreprise à tous les organisateurs qui utilisent SAMMTIK ÉVENTS.</p></div><button onclick="commander('pro')">Devenir prestataire recommandé</button></div>
+ <p class="small" style="text-align:center;margin-top:30px"><a href="javascript:void 0" onclick="proprio()" style="color:var(--mute)">Espace propriétaire</a></p>
 </div></main>
 
 <!-- MODAL -->
@@ -392,7 +421,7 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 </style>
 <div id="modal" class="hide" role="dialog" aria-modal="true"><div class="card"><div id="mBody"></div><div class="row" style="margin-top:16px;justify-content:flex-end" id="mBtns"></div></div></div>
 
-<footer style="text-align:center;padding:24px;color:var(--mute);font-size:13px" id="foot">SAMMTIK ÉVENTS · L'art de célébrer autrement… · une solution SAMMTIK CONSULTING SARL · gratuit pour tous · version 2.4 (liens courts)</footer>
+<footer style="text-align:center;padding:24px;color:var(--mute);font-size:13px" id="foot">SAMMTIK ÉVENTS · L'art de célébrer autrement… · une solution SAMMTIK CONSULTING SARL · gratuit pour tous · version 2.5 (services)</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -414,7 +443,7 @@ let warned=false;const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db)
 const TYPES=[['mariage','Mariage'],['presentation','Présentation'],['predot','Pré-dot'],['dot','Dot'],['fiancailles','Fiançailles'],['collation','Collation des grades'],['diplome','Remise de diplômes / fin d\'études'],['defense','Défense de mémoire / thèse'],['anniversaire','Anniversaire'],['bapteme','Baptême'],['communion','Communion / confirmation'],['actiongrace','Culte d\'action de grâce'],['deuil','Deuil / hommage'],['retraite','Départ à la retraite'],['inauguration','Inauguration / lancement'],['conference','Conférence / atelier'],['gala','Gala / dîner'],['concert','Concert / spectacle'],['famille','Réunion de famille'],['autre','Autre']];
 const KICK={mariage:'Vous êtes invités au mariage de',presentation:'Vous êtes conviés à la cérémonie de présentation de',predot:'Vous êtes conviés à la cérémonie de pré-dot de',dot:'Vous êtes conviés à la cérémonie de dot de',fiancailles:'Vous êtes invités aux fiançailles de',collation:'Vous êtes cordialement invité(e) à la collation des grades académiques de',diplome:'Vous êtes invité(e) à la remise de diplômes de',defense:'Vous êtes invité(e) à la défense publique de',anniversaire:'Venez fêter l\'anniversaire de',bapteme:'Vous êtes invités au baptême de',communion:'Vous êtes invités à la communion de',actiongrace:'Vous êtes invités au culte d\'action de grâce de',deuil:'Hommage et recueillement en mémoire de',retraite:'Vous êtes invité(e) à célébrer le départ à la retraite de',inauguration:'Vous êtes invité(e) à l\'inauguration de',conference:'Vous êtes invité(e) à',gala:'Vous êtes invité(e) au',concert:'Vous êtes invité(e) au',famille:'Vous êtes invités à la réunion de la famille',autre:'Vous êtes invité(e) à'};
 const MSG={mariage:'Nous avons la joie de vous convier à célébrer notre union. Votre présence sera notre plus beau cadeau.',presentation:'Les deux familles ont la joie de vous convier à la présentation officielle de nos enfants. Votre présence nous honorera.',predot:'Les familles ont l\'honneur de vous convier à la pré-dot, première étape de notre union coutumière.',dot:'Les deux familles ont l\'honneur de vous convier à la cérémonie de dot. Votre présence nous honorera.',fiancailles:'Les familles ont la joie de vous annoncer nos fiançailles et seraient honorées de votre présence.',collation:'Après des années d\'efforts, l\'heure de la consécration est arrivée. Venez partager avec nous la joie de ce grade académique.',diplome:'Venez célébrer avec nous la fin de ce parcours et l\'obtention du diplôme.',defense:'Votre présence et votre soutien lors de cette défense publique nous feront grand honneur.',anniversaire:'Musique, repas et bonne humeur : venez partager ce moment avec nous !',bapteme:'Nous serons heureux de vous compter parmi nous pour ce jour béni.',communion:'Nous serons heureux de partager avec vous ce moment de foi et de fête.',actiongrace:'Venez rendre grâce à Dieu avec nous pour ses bienfaits.',deuil:'La famille vous remercie de l\'accompagner dans ce moment de recueillement.',retraite:'Après de longues années de service, venez célébrer avec nous ce nouveau chapitre.',inauguration:'Nous avons le plaisir de vous convier à l\'ouverture officielle.',conference:'Inscrivez-vous en confirmant votre présence ci-dessous.',gala:'Une soirée d\'exception vous attend. Merci de confirmer votre présence.',concert:'Ambiance garantie ! Confirmez votre présence pour recevoir votre billet.',famille:'Retrouvons-nous pour un moment de partage et de fraternité.',autre:'Nous serons heureux de vous accueillir.'};
-const THEMES=[['or','Or royal','#0f0f10'],['wax','Wax Kitoko','#c4512b'],['bleu','Bleu Congo','#0b4fc4'],['lilas','Lilas','#efe6ff'],['blanc','Blanc pur','#ffffff']];
+const THEMES=[['or','Or royal','#0f0f10'],['wax','Wax Kitoko','#c4512b'],['bleu','Bleu Congo','#0b4fc4'],['lilas','Lilas','#efe6ff'],['blanc','Blanc pur','#ffffff'],['diamant','Diamant (Prestige)','linear-gradient(135deg,#0d1b3d,#5b7bb8 50%,#0d1b3d)',1],['rubis','Rubis (Prestige)','linear-gradient(135deg,#4a0618,#b3123f 50%,#4a0618)',1]];
 const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 const JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 const VILLES=['Kinshasa','Kikwit','Bulungu','Idiofa','Gungu','Bandundu','Matadi','Boma','Lubumbashi','Likasi','Kolwezi','Goma','Bukavu','Kisangani','Mbuji-Mayi','Kananga','Mbandaka','Tshikapa','Kenge','Masi-Manimba','Brazzaville'];
@@ -528,10 +557,75 @@ setInterval(()=>{if(!document.hidden&&$('#v-invite').classList.contains('hide'))
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('#v-invite').classList.contains('hide'))syncAll()});
 const ago=t=>{if(!t)return'';const d=new Date(t);return d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};
 
+/* ================= SERVICES SAMMTIK (revenus du propriétaire) =================
+   Modifiez ici : numéro WhatsApp, prix affichés et prestataires recommandés. */
+const BIZ={
+ wa:'243840018084',            // numéro WhatsApp qui reçoit les commandes
+ pinH:199332712,               // code de l'Espace propriétaire (7319)
+ sel:'SAMMTIK-2020-KIKWIT',    // clé des codes Prestige
+ prix:{cle:'Sur devis',impression:'Selon quantité',controle:'Par événement',etab:'Forfait annuel',prestige:'Sur devis',pro:'Abonnement mensuel'},
+ cats:['Traiteur','Salle de fête','Photo & vidéo','DJ & sonorisation','Décoration','Pâtisserie','Habillement','Transport'],
+ // Ajoutez les prestataires partenaires ici, par exemple :
+ // {nom:'Nom de l\'entreprise',cat:'Traiteur',ville:'Kikwit',tel:'0840000000',desc:'Cuisine congolaise et buffet'},
+ prestataires:[]
+};
+const SVC=[
+ {id:'cle',ic:'✨',t:'Faites-le pour moi',d:'Vous n\'avez pas le temps ? SAMMTIK crée votre invitation, votre affiche, votre liste d\'invités et s\'occupe de l\'envoi.',
+  f:[['type','Type d\'événement','text'],['date','Date de l\'événement','date'],['ville','Ville','text'],['nb','Nombre d\'invités (environ)','number'],['nom','Votre nom','text']]},
+ {id:'impression',ic:'🖨️',t:'Impression & livraison',d:'Vos affiches et invitations imprimées : grand format, cartes, badges, plan de table, bâche ou kakémono.',
+  f:[['art','Que voulez-vous imprimer ?','checks',['Affiche grand format','Cartes d\'invitation','Badges invités','Plan de table','Bâche / kakémono','Menus et marque-places']],['qte','Quantité','number'],['ville','Ville de livraison','text'],['nom','Votre nom','text']]},
+ {id:'controle',ic:'🎫',t:'Accueil & contrôle jour J',d:'Des agents SAMMTIK à l\'entrée de votre salle : scan des billets QR, accueil et placement des invités.',
+  f:[['date','Date de l\'événement','date'],['lieu','Lieu (salle, ville)','text'],['nb','Nombre d\'invités','number'],['ag','Nombre d\'agents souhaités','number'],['nom','Votre nom','text']]},
+ {id:'etab',ic:'🎓',t:'Forfait établissements',d:'Universités, instituts et écoles : invitations de collation des grades pour tous les finalistes, avec votre logo.',
+  f:[['eta','Nom de l\'établissement','text'],['nb','Nombre de finalistes','number'],['date','Date de la collation','date'],['nom','Nom et fonction du responsable','text']]},
+ {id:'prestige',ic:'👑',t:'Options Prestige',d:'Thèmes exclusifs Diamant et Rubis, invitation et affiche sans la mention SAMMTIK, vidéo d\'invitation en montage, nom de domaine personnalisé.',
+  f:[['opt','Options souhaitées','checks',['Thèmes exclusifs + sans mention SAMMTIK','Vidéo d\'invitation (montage)','Nom de domaine personnalisé']],['nom','Votre nom','text']]},
+ {id:'pro',ic:'📣',t:'Publicité prestataires',d:'Traiteurs, salles, photographes, DJ… faites connaître votre entreprise à tous les organisateurs d\'événements.',
+  f:[['ent','Nom de votre entreprise','text'],['cat','Activité','select',BIZ.cats],['ville','Ville','text'],['tel','Téléphone','text'],['desc','Ce que vous proposez','text']]}
+];
+const waOpen=t=>openExt('https://wa.me/'+BIZ.wa+'?text='+encodeURIComponent(t));
+function renderServices(){
+ $('#svcList').innerHTML=SVC.map(v=>`<div class="card"><div class="ic">${v.ic}</div><h3>${esc(v.t)}</h3><p class="small">${esc(v.d)}</p><span class="price">${esc(BIZ.prix[v.id]||'Sur devis')}</span><button onclick="commander('${v.id}')" style="margin-top:8px">Commander</button></div>`).join('');
+ renderProv()}
+let provCat='';
+function renderProv(){$('#provCats').innerHTML=['Tous',...BIZ.cats].map(c=>`<button data-c="${esc(c==='Tous'?'':c)}" class="${(c==='Tous'?'':c)===provCat?'on':''}">${esc(c)}</button>`).join('');
+ const L=BIZ.prestataires.filter(p=>!provCat||p.cat===provCat);
+ let h=L.map(p=>`<div class="card"><span class="price">${esc(p.cat)}</span><h3 style="font-size:16px;margin:8px 0 4px">${esc(p.nom)}</h3><p class="small" style="margin:0 0 10px">${esc(p.desc||'')}${p.ville?' · '+esc(p.ville):''}</p>${p.tel?`<a class="btn wa" style="min-height:38px" href="https://wa.me/${waNum(p.tel)}?text=${encodeURIComponent('Bonjour, je vous contacte via SAMMTIK ÉVENTS pour mon événement.')}" target="_blank" rel="noopener">Contacter</a>`:''}</div>`).join('');
+ const empty=(provCat?[provCat]:BIZ.cats).filter(c=>!BIZ.prestataires.some(p=>p.cat===c));
+ h+=empty.map(c=>`<div class="card free2"><span class="price" style="background:var(--mute)">${esc(c)}</span><h3 style="font-size:16px;margin:8px 0 4px">Place disponible</h3><p class="small" style="margin:0 0 10px">Votre entreprise ici, vue par tous les organisateurs.</p><button class="btn2" style="min-height:38px" onclick="commander('pro',{cat:'${esc(c)}'})">Réserver cette place</button></div>`).join('');
+ $('#provList').innerHTML=h}
+document.addEventListener('click',ev=>{const b=ev.target.closest('#provCats button');if(!b)return;provCat=b.dataset.c;renderProv()});
+window.commander=(id,pre={},e=null)=>{const v=SVC.find(x=>x.id===id);if(!v)return;
+ if(e){pre=Object.assign({type:e.title,date:e.date||'',ville:e.city||'',lieu:[e.place,e.city].filter(Boolean).join(', '),nb:e.guests?e.guests.length:''},pre)}
+ const fld=([k,l,ty,o])=>ty==='checks'?`<label style="margin-top:12px">${esc(l)}</label><div class="ckl">${o.map((x,i)=>`<label><input type="checkbox" data-ck="${k}" value="${esc(x)}"${i===0&&id==='prestige'?' checked':''}> ${esc(x)}</label>`).join('')}</div>`
+  :ty==='select'?`<label for="cm-${k}">${esc(l)}</label><select id="cm-${k}">${o.map(x=>`<option${pre[k]===x?' selected':''}>${esc(x)}</option>`).join('')}</select>`
+  :`<label for="cm-${k}">${esc(l)}</label><input id="cm-${k}" type="${ty}" value="${esc(pre[k]??'')}">`;
+ modal(`<h3 style="font-size:18px">${v.ic} ${esc(v.t)}</h3><p class="small" style="margin:0">${esc(v.d)}</p>${v.f.map(fld).join('')}<label for="cm-note">Précisions (facultatif)</label><textarea id="cm-note" rows="2"></textarea><p class="small">Votre demande s'ouvre dans WhatsApp : il suffit d'appuyer sur « Envoyer ». SAMMTIK vous répond avec le prix et le paiement (M-Pesa, Airtel Money, Orange Money).</p>`,
+ [['Annuler',null,'btn2'],['Envoyer sur WhatsApp',()=>{const lines=v.f.map(([k,l,ty])=>{let val=ty==='checks'?[...document.querySelectorAll(`[data-ck="${k}"]:checked`)].map(x=>x.value).join(', '):($('#cm-'+k)||{}).value;if(ty==='date'&&val)val=val.split('-').reverse().join('/');return val?`• ${l} : ${val}`:''}).filter(Boolean);
+  const note=$('#cm-note').value.trim();let t=`Bonjour SAMMTIK ÉVENTS, je souhaite commander : ${v.t}\n\n${lines.join('\n')}${note?'\n• Précisions : '+note:''}`;if(e)t+=`\n• Code de l'événement : ${e.id}`;waOpen(t)},'wa']])};
+
+/* ---------- Prestige : codes d'activation ---------- */
+const fnv=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h};
+const prCode=id=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const h=fnv('PR|'+id+'|'+BIZ.sel),h2=fnv(h+'|'+BIZ.sel);let s='';for(let i=0;i<6;i++)s+=a[((i<3?h:h2)>>>(i%3*9))%32];return s};
+function themePrOk(){const e=editId&&db.events.find(x=>x.id===editId);return !!(e&&e.prestige)}
+function prestigeInfo(){modal('<h3 style="font-size:18px">👑 Thème Prestige</h3><p>Les thèmes Diamant et Rubis font partie des options Prestige. Elles retirent aussi la mention SAMMTIK de l\'invitation et de l\'affiche.</p><p class="small">Créez d\'abord votre événement avec un thème gratuit. Ensuite, dans la page de l\'événement, commandez Prestige puis saisissez le code reçu. Vous pourrez alors choisir ce thème avec « Modifier ».</p>',[['Fermer',null,'btn2'],['Voir les services',()=>{go('services')}]])}
+window.activerPrestige=()=>{const e=curEv;if(!e)return;modal(`<h3 style="font-size:18px">👑 Activer Prestige</h3><p class="small">Saisissez le code reçu de SAMMTIK après votre paiement. Code de votre événement : <b>${esc(e.id)}</b></p><input id="prIn" placeholder="Code Prestige" style="text-transform:uppercase;letter-spacing:3px;font-weight:700">`,[['Annuler',null,'btn2'],['Activer',()=>{const c=$('#prIn').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(c!==prCode(e.id)){toast('Code incorrect');return false}e.prestige=true;delete e.short;(e.guests||[]).forEach(g=>{delete g.short});save();renderEv();toast('Prestige activé ✓');setTimeout(()=>modal('<p><b>Prestige activé ✓</b></p><p>La mention SAMMTIK est retirée de l\'invitation et de l\'affiche. Pour choisir le thème Diamant ou Rubis, appuyez sur « Modifier ».</p><p class="small">Important : renvoyez le lien à vos invités (les anciens liens gardent l\'ancienne version).</p>'),50)}]])};
+window.proprio=()=>modal('<h3 style="font-size:18px">Espace propriétaire</h3><label for="pPin">Code propriétaire</label><input id="pPin" type="password" inputmode="numeric">',[['Fermer',null,'btn2'],['Entrer',()=>{if(fnv('pin|'+$('#pPin').value.trim())!==BIZ.pinH){toast('Code incorrect');return false}setTimeout(()=>modal('<h3 style="font-size:18px">Générer un code Prestige</h3><p class="small">Après paiement du client, collez le code de son événement (il figure dans sa commande WhatsApp).</p><label for="pEv">Code de l\'événement</label><input id="pEv"><p id="pOut" style="font-family:Unbounded;font-size:26px;letter-spacing:4px;text-align:center;margin:16px 0 0"></p>',[['Fermer',null,'btn2'],['Générer',()=>{const id=$('#pEv').value.trim();if(!id)return false;const c=prCode(id);$('#pOut').textContent=c;copyNow('Votre code Prestige SAMMTIK ÉVENTS : '+c+'\nSaisissez-le dans la page de votre événement, bouton « Activer Prestige ».');toast('Code copié, envoyez-le au client');return false}]]),50)}]]);
+
+/* ---------- carte « Services » dans la page d'un événement ---------- */
+window.cmdEv=id=>commander(id,{},curEv);
+function renderEvSvc(){const e=curEv,box=$('#evSvc');if(!e||!box)return;
+ box.innerHTML=`<h3 style="font-size:17px">Services SAMMTIK pour cet événement</h3><p class="small" style="margin-top:0">L'application reste gratuite. Ces services sont payants et facultatifs.</p><div class="row">
+ <button class="btn2" onclick="cmdEv('impression')">🖨️ Imprimer l'affiche et les cartes</button>
+ <button class="btn2" onclick="cmdEv('controle')">🎫 Agents d'accueil le jour J</button>
+ ${e.prestige?'<span class="price" style="padding:8px 14px;font-size:14px">👑 Prestige activé</span>':`<button class="btn2" onclick="cmdEv('prestige')">👑 Commander Prestige</button><button class="btn2" onclick="activerPrestige()">J'ai un code Prestige</button>`}
+ <button class="btn2" onclick="go('services');setTimeout(()=>{const p=document.getElementById('prestataires');if(p)p.scrollIntoView()},200)">📣 Prestataires recommandés</button></div>`}
+{const r0=renderEv;renderEv=function(){r0.apply(this,arguments);renderEvSvc()}}
+
 /* ---------- routing ---------- */
-const VIEWS=['accueil','creer','evenements','evenement','controle','invite'];
+const VIEWS=['accueil','creer','evenements','evenement','controle','services','invite'];
 function show(v){if(v!=='invite'){const en=$('#env');if(en)en.classList.add('hide');stopSong();const mb=$('#musBtn');if(mb)mb.classList.add('hide')}VIEWS.forEach(x=>$('#v-'+x).classList.toggle('hide',x!==v));document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v||(v==='evenement'&&a.dataset.v==='evenements')));$('#topbar').classList.toggle('hide',v==='invite');$('#foot').classList.toggle('hide',v==='invite');window.scrollTo(0,0);
- if(v==='evenements')renderList();if(v==='controle')renderCk();if(v==='creer')renderForm();if(v==='evenement'&&!curEv){show('evenements');return}if(v==='evenement')renderEv()}
+ if(v==='evenements')renderList();if(v==='controle')renderCk();if(v==='services')renderServices();if(v==='creer')renderForm();if(v==='evenement'&&!curEv){show('evenements');return}if(v==='evenement')renderEv()}
 window.go=v=>{if(location.hash==='#'+v)show(v);else location.hash=v};
 function route(){const h=location.hash.slice(1);if(h.startsWith('i=')){openInvite(h.slice(2));return}if(h.startsWith('e-')){curEv=db.events.find(e=>e.id===h.slice(2))||null;show('evenement');return}show(VIEWS.includes(h)&&h!=='invite'?h:'accueil')}
 addEventListener('hashchange',route);
@@ -549,7 +643,7 @@ function toast(t){const d=document.createElement('div');d.textContent=t;d.style.
 const F=['title','hosts','date','time','place','city','dress','phone','msg'];
 function renderForm(){
  $('#types').innerHTML=TYPES.map(([k,l])=>`<button data-k="${k}" class="${cur.type===k?'on':''}">${l}</button>`).join('');
- $('#themes').innerHTML=THEMES.map(([k,l,c])=>`<button data-k="${k}" title="${l}" aria-label="Thème ${l}" class="${cur.theme===k?'on':''}" style="background:${c}"></button>`).join('');
+ $('#themes').innerHTML=THEMES.map(([k,l,c,pr])=>`<button data-k="${k}" title="${l}" aria-label="Thème ${l}" class="${cur.theme===k?'on':''}${pr?' pr':''}" style="background:${c}"></button>`).join('');
  $('#formTitle').textContent=editId?'Modifier l\'événement':'Créer une invitation';
  if(!$('#f-msg').value)$('#f-msg').value=MSG[cur.type];
  preview();
@@ -560,7 +654,7 @@ function majYt(){const v=$('#f-music').value;const isY=v.startsWith('yt');$('#yt
 $('#f-music').addEventListener('change',()=>{majYt();stopSong();$('#musTest').textContent='▶ Écouter'});
 $('#musTest').addEventListener('click',()=>{if(player||document.getElementById('ytBox')){stopSong();$('#musTest').textContent='▶ Écouter';return}const m=$('#f-music').value;if(m.startsWith('yt')){const id=ytId($('#f-yt').value);if(!id){toast('Collez d\'abord un lien YouTube valide');return}playYT(id)}else if(SONGS[m])playSong(m);else return;$('#musTest').textContent='■ Arrêter'});
 $('#types').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const old=MSG[cur.type];cur.type=b.dataset.k;if(!$('#f-msg').value||$('#f-msg').value===old)$('#f-msg').value=MSG[cur.type];renderForm()});
-$('#themes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur.theme=b.dataset.k;renderForm()});
+$('#themes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('pr')&&!themePrOk()){prestigeInfo();return}cur.theme=b.dataset.k;renderForm()});
 F.forEach(f=>$('#f-'+f).addEventListener('input',preview));
 function readForm(){const o={type:cur.type,theme:cur.theme,photo:cur.photo||'',photoBig:cur.photoBig||'',photoCut:cur.photoCut||'',photo2:cur.photo2||'',photoBig2:cur.photoBig2||'',photoCut2:cur.photoCut2||'',music:$('#f-music').value.startsWith('yt')?'yt':$('#f-music').value,songKey:$('#f-music').value,yt:ytId($('#f-yt').value)};F.forEach(f=>o[f]=$('#f-'+f).value.trim());return o}
 function showThumb(){['',2].forEach(k=>{const t=$('#phThumb'+k);const ph=cur['photo'+k],cu=cur['photoCut'+k];t.style.background=cu?'repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/14px 14px':'';t.style.objectFit=cu?'contain':'cover';if(ph){t.src=cu||ph;t.classList.remove('hide');$('#phDel'+k).classList.remove('hide')}else{t.classList.add('hide');$('#phDel'+k).classList.add('hide')}})}
@@ -641,9 +735,9 @@ $('#subtabs').addEventListener('click',e=>{const b=e.target.closest('button');if
 const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
 const baseUrl=()=>(db.base||(location.origin+location.pathname)).replace(/#.*$/,'');
-function invLink(e,g,noPh){const p={e:{id:e.id,type:e.type,theme:e.theme,title:e.title,hosts:e.hosts,date:e.date,time:e.time,place:e.place,city:e.city,dress:e.dress,msg:e.msg,phone:e.phone,photo:noPh?'':(e.photoLink||''),music:e.music||'',yt:e.yt||'',tp:topicOf(e)}};if(g)p.g={id:g.id,n:g.name};return baseUrl()+'#i='+enc(p)}
+function invLink(e,g,noPh){const p={e:{id:e.id,type:e.type,theme:e.theme,title:e.title,hosts:e.hosts,date:e.date,time:e.time,place:e.place,city:e.city,dress:e.dress,msg:e.msg,phone:e.phone,photo:noPh?'':(e.photoLink||''),music:e.music||'',yt:e.yt||'',tp:topicOf(e),pr:e.prestige?1:0}};if(g)p.g={id:g.id,n:g.name};return baseUrl()+'#i='+enc(p)}
 const waNum=p=>{let n=String(p||'').replace(/\D/g,'');if(n.startsWith('0'))n='243'+n.slice(1);if(n.length===9)n='243'+n;return n};
-function shareText(e,g,link){return `${g?'Bonjour '+g.name+',\n\n':''}${KICK[e.type]||''} ${tc(e.title)}\n${fmtDate(e.date,e.time)}\n${[e.place,e.city].filter(Boolean).join(', ')}\n\nOuvrez votre invitation et confirmez votre présence ici :\n${link||invLink(e,g)}`}
+function shareText(e,g,link){return `${g?'Bonjour '+g.name+',\n\n':''}${KICK[e.type]||''} ${tc(e.title)}\n${fmtDate(e.date,e.time)}\n${[e.place,e.city].filter(Boolean).join(', ')}\n\nOuvrez votre invitation et confirmez votre présence ici :\n${link||invLink(e,g)}${e.prestige?'':'\n\n— Invitation créée gratuitement avec SAMMTIK ÉVENTS'}`}
 async function partager(e,g,txt){const t=txt||shareText(e,g);if(window.Android&&Android.share){Android.share(t);return}if(navigator.share){try{await navigator.share({title:tc(e.title),text:t});return}catch(err){if(err&&err.name==='AbortError')return}}copy(t,'Invitation copiée : collez-la dans l\'application de votre choix')}
 const smsLink=(e,g)=>'sms:'+(g&&g.phone?String(g.phone).replace(/[^\d+]/g,''):'')+'?body='+encodeURIComponent(shareText(e,g));
 function waShare(e,g){const t=`${g?'Bonjour '+g.name+',\n\n':''}${KICK[e.type]||''} ${e.title}\n${fmtDate(e.date,e.time)}\n${[e.place,e.city].filter(Boolean).join(', ')}\n\nOuvrez votre invitation et confirmez votre présence ici :\n${invLink(e,g)}`;return'https://wa.me/'+(g&&g.phone?waNum(g.phone):'')+'?text='+encodeURIComponent(t)}
@@ -705,7 +799,7 @@ const PALS={
 };
 const FLC={rose:['#ffe0e8','#f48fb1','#c9346d'],rouge:['#ffb3bf','#d32f4f','#6d0c20'],blanc:['#ffffff','#efe4ea','#c2aab6'],peche:['#ffe8d6','#f7b48a','#c96b3c'],lilas:['#f3e8ff','#c7a4f2','#7b4cc0'],jaune:['#fff4c4','#f7c948','#c07a0c']};
 const METALS={or:['#6e4a0e','#f9e7a1','#c8962c','#fff6c2','#9a6a1a'],argent:['#5c6068','#f4f6fa','#a3a9b4','#ffffff','#737882'],rose:['#7d4032','#ffd9c9','#c98270','#fff0e8','#94503f']};
-const THEME2PAL={or:'noir',wax:'wax',bleu:'nuit',lilas:'lilas',blanc:'sammtik'};
+const THEME2PAL={diamant:'nuit',rubis:'bordeaux',or:'noir',wax:'wax',bleu:'nuit',lilas:'lilas',blanc:'sammtik'};
 const LAYOUTS=[['plein','Plein cadre ★'],['cercle','Cercle floral ★'],['prestige','Prestige'],['arche','Arche']];
 function splitNames(t){const parts=String(t||'').split(/\s*(?:&|\bet\b)\s*/i).map(x=>x.trim()).filter(Boolean);const sp=p=>{const w=(p||'').split(/\s+/);return[w[0]||'',w.slice(1).join(' ')]};const a=sp(parts[0]),b=sp(parts[1]);return{n1a:a[0],n1b:a[1],n2a:b[0],n2b:b[1]}}
 function posterDefaults(e){const n=splitNames(e.title);return Object.assign({layout:'plein',pal:COUPLE.includes(e.type)?'rose':(THEME2PAL[e.theme]||'rose'),metal:'or',c1:'',c2:'',cn:'',title:PTITLE[e.type]||'INVITATION',kicker:COUPLE.includes(e.type)?'Vous êtes cordialement invités à notre':'Vous êtes cordialement invités à',lieu1:(e.city?e.city+',':'')||e.place||'',lieu2:e.city?e.place||'':'',contact:e.phone||'',med1:'Votre présence',med2:'rendra ce jour encore plus',med3:'Spécial',flowers:true,cut:true},n)}
@@ -756,7 +850,7 @@ async function drawPoster(e,o){
  }
  const lum=h=>{const n=parseInt(h.slice(1),16);return((n>>16)*299+(n>>8&255)*587+(n&255)*114)/255000};const darkBg=lum(P.bg1)<.45;const MG=metalGrad(x,M,0,0,W,H),dark=darkBg?M[1]:M[4];
  const drawFrame=()=>{x.lineWidth=6;x.strokeStyle=MG;x.strokeRect(22,22,W-44,H-44);x.lineWidth=1.6;x.strokeRect(38,38,W-76,H-76);corner(x,40,40,1,1,M,95);corner(x,W-40,40,-1,1,M,95);corner(x,40,H-40,1,-1,M,95);corner(x,W-40,H-40,-1,-1,M,95)};
- const sig=(col)=>{x.save();x.globalAlpha=.55;x.fillStyle=col;x.font='600 17px Manrope, sans-serif';spaced(x,'SAMMTIK EVENTS',W/2,H-50,3);x.restore()};
+ const sig=(col)=>{if(e.prestige)return;x.save();x.globalAlpha=.55;x.fillStyle=col;x.font='600 17px Manrope, sans-serif';spaced(x,'SAMMTIK EVENTS',W/2,H-50,3);x.restore()};
  const names2=[o.n1a,o.n2a].filter(Boolean).map(tc).join(' & ')||tc(e.title)||'Vos noms';
  const date=e.date?e.date.split('-').map(Number):null;
  if(o.layout==='prestige'){
@@ -903,7 +997,7 @@ window.scanner=()=>{const start=()=>{try{scan=new Html5Qrcode('reader');let last
 
 /* ---------- guest view ---------- */
 let inv=null;
-const ENVC={or:['#1b1a17','#0e0d0b','#2a2620'],wax:['#c4512b','#9c3a1a','#d8653b'],bleu:['#0b4fc4','#083a92','#1462e0'],lilas:['#cdb8f5','#b59be8','#dccbfa'],blanc:['#f4f1fb','#e3def2','#ffffff']};
+const ENVC={diamant:['#0d1b3d','#08122b','#1c3570'],rubis:['#6d0b26','#3a0412','#8a1232'],or:['#1b1a17','#0e0d0b','#2a2620'],wax:['#c4512b','#9c3a1a','#d8653b'],bleu:['#0b4fc4','#083a92','#1462e0'],lilas:['#cdb8f5','#b59be8','#dccbfa'],blanc:['#f4f1fb','#e3def2','#ffffff']};
 function chime(){try{const A=new (window.AudioContext||window.webkitAudioContext)();[523.25,659.25,783.99,1046.5].forEach((f,i)=>{const o=A.createOscillator(),g=A.createGain();o.type='sine';o.frequency.value=f;const t=A.currentTime+i*.16;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+1.4);o.connect(g).connect(A.destination);o.start(t);o.stop(t+1.5)})}catch(e){}}
 function petals(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cv=$('#petals');cv.classList.remove('hide');const x=cv.getContext('2d');const W=cv.width=innerWidth,H=cv.height=innerHeight;const cols=['#f705be','#ff8fe0','#f2b01e','#ffffff','#c9b3f5'];const P=Array.from({length:70},()=>({x:Math.random()*W,y:-20-Math.random()*H*.6,r:5+Math.random()*7,vy:1.2+Math.random()*2.2,vx:-.6+Math.random()*1.2,a:Math.random()*6,va:-.05+Math.random()*.1,c:cols[Math.floor(Math.random()*cols.length)]}));const t0=performance.now();
  (function f(t){x.clearRect(0,0,W,H);P.forEach(p=>{p.y+=p.vy;p.x+=p.vx+Math.sin((t+p.a*500)/600)*.6;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.globalAlpha=.9;x.beginPath();x.ellipse(0,0,p.r,p.r*.55,0,0,7);x.fill();x.restore()});if(t-t0<6500)requestAnimationFrame(f);else{x.clearRect(0,0,W,H);cv.classList.add('hide')}})(t0)}
@@ -918,7 +1012,7 @@ function openInvite(s){try{inv=dec(s)}catch(e){show('accueil');return}
  const ec=ENVC[e.theme]||ENVC.or;const env=$('#env');env.style.setProperty('--e1',ec[0]);env.style.setProperty('--e2',ec[1]);env.style.setProperty('--e3',ec[2]);
  $('#envTo').innerHTML=inv.g?'<span class="to"></span><br>vous avez reçu une invitation':'Vous avez reçu une invitation';if(inv.g)$('#envTo .to').textContent=inv.g.n;
  $('#envLt').textContent=tc(e.title||'');$('#envSeal').textContent=initials(e.title).replace(/ & /,'&')||'S';
- env.classList.remove('hide','open','gone');$('#backOrg').classList.toggle('hide',!db.events.some(x=>x.id===e.id));
+ $('#invPromo').classList.toggle('hide',!!e.pr);$('#invPromoA').href=location.origin+location.pathname+'#accueil';env.classList.remove('hide','open','gone');$('#backOrg').classList.toggle('hide',!db.events.some(x=>x.id===e.id));
  $('#invHello').textContent=inv.g?'Bonjour '+inv.g.n+', merci de nous dire si vous serez là.':'Merci de nous dire si vous serez là.';
  if(inv.g)$('#rName').value=inv.g.n;
  $('#waNum').textContent=e.phone?'Votre réponse sera envoyée sur WhatsApp au '+e.phone+'.':'';
@@ -956,6 +1050,8 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(lo
 
 route();
 if(!/^#i=/.test(location.hash)){db.events.forEach(topicOf);save();syncAll()}
+
+
 }
 </script>
 </body>
