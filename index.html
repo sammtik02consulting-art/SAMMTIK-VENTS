@@ -27,6 +27,29 @@ label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 18px}.small{font-size:13px;color:var(--mute)}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
 .hide{display:none!important}
+@media(max-width:480px){
+body{font-size:15px}
+.wrap{padding:0 14px}
+header.top .wrap{min-height:auto;padding-block:8px;gap:6px}
+.logo{font-size:15px}.logo img{width:28px;height:28px}
+nav.tabs{width:100%;justify-content:space-between}nav.tabs a{padding:8px 8px;font-size:13px}
+#installBtn{display:none!important}
+.hero{padding:22px 0 30px}.hero h1{font-size:26px}.hero p{font-size:15px}.tag{font-size:18px!important}.free{font-size:12px;padding:5px 10px}
+.hero .row button{flex:1}
+.logoHero{padding:14px;border-radius:20px}.logoHero img{max-width:200px!important}
+h1{font-size:22px!important}h2{font-size:20px}h3{font-size:16px!important}
+.card{padding:14px;border-radius:14px}
+button,.btn{min-height:42px;padding:0 14px;font-size:15px}
+label{font-size:13px}
+.stats b{font-size:22px}.stats .card{padding:10px}
+.ehead{padding:18px 0}.ehead h1{font-size:22px!important}
+.inv{padding:24px 16px}.inv h2{font-size:28px!important}.inv .k{font-size:15px}.inv .when{font-size:16px}
+.count div{min-width:54px;padding:6px}.count b{font-size:18px}
+.cta h2{font-size:20px}
+.tables{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.chips{gap:6px}.chips button{min-height:34px;padding:0 10px;font-size:13px;border-radius:9px}
+.hero .row button{font-size:14px}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -48,7 +71,7 @@ nav.tabs a.on{background:rgba(255,255,255,.12);color:#fff}
    <a href="#accueil" data-v="accueil">Accueil</a>
    <a href="#creer" data-v="creer">Créer</a>
    <a href="#evenements" data-v="evenements">Mes événements</a>
-   <a href="#controle" data-v="controle">Contrôle entrée</a>
+   <a href="#controle" data-v="controle">Contrôle</a>
   </nav>
   <button id="installBtn" class="hide" style="min-height:40px">Installer l'application</button>
  </div>

@@ -38,6 +38,9 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setDatabaseEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
+        s.setTextZoom(100);
+        s.setLoadWithOverviewMode(true);
+        s.setUseWideViewPort(true);
         s.setUserAgentString(s.getUserAgentString() + " SammtikApp/1.0");
         web.addJavascriptInterface(new Bridge(), "Android");
 
